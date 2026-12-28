@@ -12,6 +12,9 @@ hero:
       text: 시작하기
       link: /ko/guide
     - theme: alt
+      text: 비교
+      link: /ko/comparison
+    - theme: alt
       text: API 레퍼런스
       link: /ko/api
     - theme: alt

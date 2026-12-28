@@ -8,6 +8,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-28
+
+### Added
+
+- Bilingual comparison guide (`docs/comparison.md`, `docs/comparison.ko.md`) contrasting `typed-topic-socket` with native `WebSocket`, `reconnecting-websocket` / `partysocket`, and `socket.io-client`.
+- Bilingual troubleshooting guide (`docs/troubleshooting.md`, `docs/troubleshooting.ko.md`) covering Node 20 `ws` injection, auth rejection loops, React StrictMode, Vue SSR, outbound queue errors, heartbeats, and custom protocol adapters.
+- `docs/public/robots.txt` and `docs/public/llms.txt` for search engines and LLM tooling.
+
+### Changed
+
+- Updated VitePress navigation, sidebar, GitHub edit links, and home hero actions to expose the comparison and troubleshooting guides.
+- Synchronized `README.md` and `README.ko.md` adapter summaries and documentation links with the `0.1.1` behavior and full VitePress site.
+
 ## [0.1.1] - 2026-12-28
 
 ### Added
@@ -43,6 +56,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Adapters for React, Vue 3, and Svelte 4/5 as package subpaths.
 - ESM and CommonJS builds with type declarations and no runtime dependencies.
 
-[Unreleased]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/releases/tag/v0.1.0

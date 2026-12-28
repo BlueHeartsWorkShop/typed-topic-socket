@@ -8,6 +8,19 @@
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-28
+
+### Added
+
+- `typed-topic-socket`을 네이티브 `WebSocket`, `reconnecting-websocket` / `partysocket`, `socket.io-client`와 비교하는 영·한 비교 가이드(`docs/comparison.md`, `docs/comparison.ko.md`) 추가.
+- Node 20 `ws` 주입, 인증 실패 루프, React StrictMode, Vue SSR, 송신 큐 오류, heartbeat, 커스텀 프로토콜 어댑터 디버깅을 다루는 영·한 문제 해결 가이드(`docs/troubleshooting.md`, `docs/troubleshooting.ko.md`) 추가.
+- 검색 엔진 및 LLM 도구를 위한 `docs/public/robots.txt`와 `docs/public/llms.txt` 추가.
+
+### Changed
+
+- VitePress 내비게이션, 사이드바, GitHub 편집 링크, 홈 히어로 액션에 비교 및 문제 해결 문서 추가.
+- `README.md`와 `README.ko.md`의 어댑터 설명과 전체 문서 링크를 `0.1.1` 동작 및 VitePress 사이트와 동기화.
+
 ## [0.1.1] - 2026-12-28
 
 ### Added
@@ -43,6 +56,7 @@
 - React, Vue 3, Svelte 4/5용 어댑터(패키지 하위 경로).
 - 타입 선언을 포함한 ESM·CommonJS 빌드, 런타임 의존성 없음.
 
-[Unreleased]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/releases/tag/v0.1.0

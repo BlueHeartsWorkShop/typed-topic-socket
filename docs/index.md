@@ -12,6 +12,9 @@ hero:
       text: Get started
       link: /guide
     - theme: alt
+      text: Comparison
+      link: /comparison
+    - theme: alt
       text: API reference
       link: /api
     - theme: alt
