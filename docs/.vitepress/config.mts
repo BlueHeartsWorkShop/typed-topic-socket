@@ -24,7 +24,7 @@ function bilingualLinks(md: MarkdownIt): void {
 }
 
 function sidebar(prefix: string, labels: string[]): DefaultTheme.SidebarItem[] {
-  const [group, guide, frameworks, protocol, api, releasing] = labels
+  const [group, guide, frameworks, protocol, comparison, troubleshooting, api, releasing] = labels
   return [
     {
       text: group,
@@ -32,6 +32,8 @@ function sidebar(prefix: string, labels: string[]): DefaultTheme.SidebarItem[] {
         { text: guide, link: `${prefix}/guide` },
         { text: frameworks, link: `${prefix}/frameworks` },
         { text: protocol, link: `${prefix}/protocol` },
+        { text: comparison, link: `${prefix}/comparison` },
+        { text: troubleshooting, link: `${prefix}/troubleshooting` },
         { text: api, link: `${prefix}/api` },
         { text: releasing, link: `${prefix}/releasing` },
       ],
@@ -80,10 +82,12 @@ export default defineConfig({
       themeConfig: {
         nav: [
           { text: 'Guide', link: '/guide' },
+          { text: 'Comparison', link: '/comparison' },
           { text: 'API', link: '/api' },
           { text: 'Changelog', link: `${repo}/blob/main/CHANGELOG.md` },
         ],
-        sidebar: sidebar('', ['Documentation', 'Guide', 'Frameworks', 'Protocol', 'API reference', 'Releasing']),
+        sidebar: sidebar('', ['Documentation', 'Guide', 'Frameworks', 'Protocol', 'Comparison', 'Troubleshooting', 'API reference', 'Releasing']),
+        editLink: { pattern: `${repo}/edit/main/docs/:path`, text: 'Edit this page on GitHub' },
       },
     },
     ko: {
@@ -94,10 +98,12 @@ export default defineConfig({
       themeConfig: {
         nav: [
           { text: '가이드', link: '/ko/guide' },
+          { text: '비교', link: '/ko/comparison' },
           { text: 'API', link: '/ko/api' },
           { text: '변경 이력', link: `${repo}/blob/main/CHANGELOG.ko.md` },
         ],
-        sidebar: sidebar('/ko', ['문서', '가이드', '프레임워크', '프로토콜', 'API 레퍼런스', '릴리스']),
+        sidebar: sidebar('/ko', ['문서', '가이드', '프레임워크', '프로토콜', '비교', '문제 해결', 'API 레퍼런스', '릴리스']),
+        editLink: { pattern: `${repo}/edit/main/docs/:path`, text: 'GitHub에서 이 페이지 수정하기' },
         outline: { label: '이 페이지' },
         docFooter: { prev: '이전', next: '다음' },
         lastUpdated: { text: '마지막 수정' },

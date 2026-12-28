@@ -79,9 +79,9 @@ socket.disconnect()
 
 ## 어댑터
 
-- **React** (`typed-topic-socket/react`)는 `useTopicSocket`, `useSocketStatus`, `useTopic`을 제공합니다. 컴포넌트가 유지되는 동안 소켓은 처음 전달한 옵션을 사용하고, 토픽 구독은 최신 핸들러를 호출합니다.
-- **Vue 3** (`typed-topic-socket/vue`)는 같은 이름의 composable을 제공합니다. 활성 effect scope에서 호출하세요. 상태는 읽기 전용 ref이고, 토픽과 `enabled`는 값, ref, getter로 전달할 수 있습니다.
-- **Svelte 4·5** (`typed-topic-socket/svelte`)는 `createStatusStore`와 `createTopicStore(socket, topic, event, initialValue, reducer?)`를 제공합니다. 토픽 store는 구독자가 있는 동안 소켓 토픽을 구독합니다. reducer를 생략하면 수신한 payload가 store 값이 됩니다.
+- **React** (`typed-topic-socket/react`)는 `useTopicSocket`, `useSocketStatus`, `useTopic`을 제공합니다. StrictMode에 안전하며 `url`이 바뀌면 소켓을 재생성하고, 현재 토픽의 최신 핸들러를 호출합니다.
+- **Vue 3** (`typed-topic-socket/vue`)는 같은 이름의 composable을 제공합니다. SSR에 안전하며(`onMounted` 연결) 활성 effect scope에서 호출하세요. 상태는 읽기 전용 ref이고, 토픽과 `enabled`는 값, ref, getter로 전달할 수 있습니다.
+- **Svelte 4·5** (`typed-topic-socket/svelte`)는 `createStatusStore`와 `createTopicStore(socket, topic, event, initialValue, reducer?)`를 제공합니다. 토픽 store는 구독자가 있는 동안 소켓 토픽을 구독하며 구독자 예외를 격리합니다.
 
 React와 Vue의 `useTopic`에서 토픽을 `null`이나 `undefined`로 전달하거나 `enabled`를 `false`로 설정하면 구독을 건너뜁니다.
 
@@ -90,6 +90,9 @@ React와 Vue의 `useTopic`에서 토픽을 `null`이나 `undefined`로 전달하
 - [가이드](https://blueheartsworkshop.github.io/typed-topic-socket/ko/guide)
 - [프레임워크](https://blueheartsworkshop.github.io/typed-topic-socket/ko/frameworks)
 - [프로토콜](https://blueheartsworkshop.github.io/typed-topic-socket/ko/protocol)
+- [비교](https://blueheartsworkshop.github.io/typed-topic-socket/ko/comparison)
+- [문제 해결](https://blueheartsworkshop.github.io/typed-topic-socket/ko/troubleshooting)
 - [API 레퍼런스](https://blueheartsworkshop.github.io/typed-topic-socket/ko/api)
+- [릴리스](https://blueheartsworkshop.github.io/typed-topic-socket/ko/releasing)
 
 [변경 이력](https://github.com/BlueHeartsWorkShop/typed-topic-socket/blob/main/CHANGELOG.ko.md) · [기여 안내](https://github.com/BlueHeartsWorkShop/typed-topic-socket/blob/main/CONTRIBUTING.md) · [보안 정책](https://github.com/BlueHeartsWorkShop/typed-topic-socket/blob/main/SECURITY.md) · [MIT 라이선스](https://github.com/BlueHeartsWorkShop/typed-topic-socket/blob/main/LICENSE)

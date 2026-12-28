@@ -1,0 +1,42 @@
+# typed-topic-socket
+
+> Zero-dependency, framework-agnostic, ref-counted typed WebSocket topic client for TypeScript, React, Vue 3, and Svelte 4/5.
+
+- Repository: https://github.com/BlueHeartsWorkShop/typed-topic-socket
+- Documentation: https://blueheartsworkshop.github.io/typed-topic-socket/
+- Korean Documentation: https://blueheartsworkshop.github.io/typed-topic-socket/ko/
+- npm: https://www.npmjs.com/package/typed-topic-socket
+- License: MIT (BlueHeartsWorkShop)
+
+## Install
+
+```sh
+pnpm add typed-topic-socket
+```
+
+## Entrypoints
+
+- `typed-topic-socket`: `createTopicSocket`, `defaultJsonProtocolAdapter`, `TopicSocketError`
+- `typed-topic-socket/react`: `useTopicSocket`, `useSocketStatus`, `useTopic` (StrictMode-safe, URL-change aware, SSR-safe `useSyncExternalStore`)
+- `typed-topic-socket/vue`: `useTopicSocket`, `useSocketStatus`, `useTopic` (Vue 3 `onMounted` / `onScopeDispose`, SSR-safe)
+- `typed-topic-socket/svelte`: `createStatusStore`, `createTopicStore` (Svelte 4/5 Readable store contract, zero runtime Svelte import)
+
+## Core capabilities
+
+- State machine: `idle` | `connecting` | `open` | `reconnecting` | `closed`
+- Ref-counted topic multiplexing: `join` on 0->1 subscriber, `leave` on 1->0, automatic re-join on reconnect, `AbortSignal` support
+- Exponential backoff with full jitter, stability window before backoff reset, `online` event recovery, `maxAttempts`, `shouldReconnect`
+- Bounded outbound FIFO queue (`maxQueueSize`, eager encoding, flush rollback on send error)
+- Ping/pong heartbeat with immediate half-open disconnect & reconnect
+- Request/reply Promise (`request(topic, event, payload, { timeoutMs, signal })`) with typed `TopicSocketError` codes (`TIMEOUT`, `ABORTED`, `DISCONNECTED`, `REPLY_ERROR`, `PROTOCOL_ERROR`)
+- Pluggable `ProtocolAdapter` (default neutral JSON protocol)
+
+## Docs pages
+
+- Guide: https://blueheartsworkshop.github.io/typed-topic-socket/guide
+- Frameworks: https://blueheartsworkshop.github.io/typed-topic-socket/frameworks
+- Protocol: https://blueheartsworkshop.github.io/typed-topic-socket/protocol
+- Comparison: https://blueheartsworkshop.github.io/typed-topic-socket/comparison
+- Troubleshooting: https://blueheartsworkshop.github.io/typed-topic-socket/troubleshooting
+- API Reference: https://blueheartsworkshop.github.io/typed-topic-socket/api
+- Releasing: https://blueheartsworkshop.github.io/typed-topic-socket/releasing

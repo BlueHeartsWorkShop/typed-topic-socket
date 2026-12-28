@@ -79,9 +79,9 @@ The server should echo the request's string `ref` in its reply and respond to `p
 
 ## UI adapters
 
-- **React** (`typed-topic-socket/react`) provides `useTopicSocket(options)`, `useSocketStatus(socket)`, and `useTopic(socket, topic, handlers, { enabled })`. The socket uses the initial options for the lifetime of the component. The topic subscription uses the latest handlers.
-- **Vue 3** (`typed-topic-socket/vue`) provides the same three composables. Call them in an active effect scope. `useSocketStatus` returns a readonly ref. The topic and `enabled` can be values, refs, or getters.
-- **Svelte 4 and 5** (`typed-topic-socket/svelte`) provides `createStatusStore(socket)` and `createTopicStore(socket, topic, event, initialValue, reducer?)`. The topic store subscribes while it has readers. Without a reducer, incoming payloads replace the current value.
+- **React** (`typed-topic-socket/react`) provides `useTopicSocket(options)`, `useSocketStatus(socket)`, and `useTopic(socket, topic, handlers, { enabled })`. StrictMode-safe; recreates the socket when `url` changes and always invokes the latest handlers for the current topic.
+- **Vue 3** (`typed-topic-socket/vue`) provides the same three composables. SSR-safe (`onMounted` connect); call them in an active effect scope. `useSocketStatus` returns a readonly ref, and the topic and `enabled` accept values, refs, or getters.
+- **Svelte 4 and 5** (`typed-topic-socket/svelte`) provides `createStatusStore(socket)` and `createTopicStore(socket, topic, event, initialValue, reducer?)`. The topic store subscribes while it has readers and isolates subscriber exceptions.
 
 For React and Vue, pass a nullish topic or `enabled: false` to skip the subscription.
 
@@ -90,6 +90,9 @@ For React and Vue, pass a nullish topic or `enabled: false` to skip the subscrip
 - [Guide](https://blueheartsworkshop.github.io/typed-topic-socket/guide)
 - [Frameworks](https://blueheartsworkshop.github.io/typed-topic-socket/frameworks)
 - [Protocol](https://blueheartsworkshop.github.io/typed-topic-socket/protocol)
+- [Comparison](https://blueheartsworkshop.github.io/typed-topic-socket/comparison)
+- [Troubleshooting](https://blueheartsworkshop.github.io/typed-topic-socket/troubleshooting)
 - [API reference](https://blueheartsworkshop.github.io/typed-topic-socket/api)
+- [Releasing](https://blueheartsworkshop.github.io/typed-topic-socket/releasing)
 
 [Changelog](https://github.com/BlueHeartsWorkShop/typed-topic-socket/blob/main/CHANGELOG.md) · [Contributing](https://github.com/BlueHeartsWorkShop/typed-topic-socket/blob/main/CONTRIBUTING.md) · [Security](https://github.com/BlueHeartsWorkShop/typed-topic-socket/blob/main/SECURITY.md) · [MIT License](https://github.com/BlueHeartsWorkShop/typed-topic-socket/blob/main/LICENSE)
