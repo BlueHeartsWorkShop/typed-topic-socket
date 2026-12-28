@@ -8,6 +8,22 @@
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-28
+
+### Fixed
+
+- Heartbeat `ping` 전송 결과가 `'sent'`가 아닐 때 `pongTimer`를 해제하고, `'failed'`일 때는 `heartbeatTimeout`을 기다리지 않고 즉시 `abandon()` 하도록 수정(스킵된 프레임의 오탐 타임아웃 방지).
+- React `useTopic`의 `latest` ref에 `enabled`를 포함하고 `isCurrent()`에서 검사해 `enabled: true -> false` 전환 중 `useLayoutEffect`~`useEffect` cleanup 사이 stale 이벤트 전달 레이스 방지.
+- `startConnection()` 및 `disconnect()`의 `transport.close()` 예외를 `reportError`로 격리하고, `unsubscribe()`의 `leave` 전송 `'failed'` 시 `active.abandon()` 호출로 `join` 실패 처리와 일관화.
+- `onOpen()` flush 롤백 `unshift` 후 `maxQueueSize`를 초과하면 꼬리 초과분을 trim하고 드롭된 `ref`를 `DISCONNECTED`로 reject해 재진입 `onError` 상황에서도 `getQueueSize() <= maxQueueSize` 불변식 보장.
+- 이벤트 핸들러 호출 전 `typeof handler === 'function'` 방어 추가.
+- `test/redteam.test.ts`에 회귀 테스트 40건 추가(ping 실패/스킵, React `enabled` 전환 레이스, `close()` 예외 격리, `leave` 실패, 재진입 flush 큐 상한, 비함수 핸들러, 프로토타입 키 이벤트명, 비정상 JSON 프레임, 잘못된 숫자 옵션).
+
+### Changed
+
+- `README.md` / `README.ko.md` 옵션 안내에 `onError` 및 `reconnect.shouldReconnect`를 추가하고 백오프 초기화 설명을 안정화 구간/`pong` 기준으로 동기화.
+- `CHANGELOG.md` / `CHANGELOG.ko.md`에 누락된 `[0.1.3]` 및 `[0.1.4]` 절대 GitHub compare 링크를 추가하고 `[Unreleased]` 기준을 `v0.1.4...HEAD`로 갱신.
+
 ## [0.1.3] - 2026-12-28
 
 ### Fixed
@@ -64,7 +80,9 @@
 - React, Vue 3, Svelte 4/5용 어댑터(패키지 하위 경로).
 - 타입 선언을 포함한 ESM·CommonJS 빌드, 런타임 의존성 없음.
 
-[Unreleased]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/compare/v0.1.4...HEAD
+[0.1.4]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/compare/v0.1.3...v0.1.4
+[0.1.3]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/releases/tag/v0.1.0

@@ -63,8 +63,9 @@ socket.disconnect()
 | `protocol` | `defaultJsonProtocolAdapter` |
 | `createWebSocket` | 전역 `WebSocket` 생성자 |
 | `onProtocolError` | 없음 |
+| `onError` | 없음 |
 
-`reconnect` 또는 `heartbeat`를 `false`로 설정해 각 기능을 끌 수 있습니다. 재연결 횟수는 기본적으로 제한이 없습니다. `reconnect.maxAttempts`를 지정하면 연속 실패가 그 횟수에 도달한 뒤 상태가 `closed`가 되고, 큐를 비우며 대기 요청은 `DISCONNECTED`로 거부됩니다. 연결에 성공하면 횟수는 초기화됩니다.
+`reconnect` 또는 `heartbeat`를 `false`로 설정해 각 기능을 끌 수 있습니다. `reconnect.shouldReconnect(event)`를 전달하면 특정 close 이벤트(예: 인증 실패 코드)에서 재연결을 중단할 수 있습니다. 재연결 횟수는 기본적으로 제한이 없습니다. `reconnect.maxAttempts`를 지정하면 연속 실패가 그 횟수에 도달한 뒤 상태가 `closed`가 되고, 큐를 비우며 대기 요청은 `DISCONNECTED`로 거부됩니다. 백오프 횟수는 연결이 안정화 구간(`min(initialDelayMs, 1000)`ms)을 지나거나 `pong`을 수신한 뒤에 초기화됩니다.
 
 ## JSON 프레임
 

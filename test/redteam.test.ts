@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, render, renderHook } from '@testing-library/react'
-import { createElement, StrictMode, useEffect } from 'react'
+import { createElement, StrictMode, useEffect, useLayoutEffect } from 'react'
 import { createApp, createSSRApp, defineComponent, effectScope, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
-import { createTopicSocket } from '../src'
+import { createTopicSocket, defaultJsonProtocolAdapter } from '../src'
 import type { ProtocolAdapter, SocketStatus, TopicFrame, TopicSocket, TopicSocketOptions } from '../src'
-import { useTopicSocket as useReactTopicSocket } from '../src/react'
+import { useTopic as useReactTopic, useTopicSocket as useReactTopicSocket } from '../src/react'
 import { createTopicStore } from '../src/svelte'
 import { useSocketStatus, useTopicSocket as useVueTopicSocket } from '../src/vue'
 import { createMockFactory, MockWebSocket } from './mock-websocket'
@@ -343,6 +343,166 @@ describe('L3-L7, L9: protocol and lifecycle edges', () => {
     socket.connect()
     expect(socket.getStatus()).toBe('reconnecting')
   })
+
+  it('abandons immediately when heartbeat ping send fails', () => {
+    const onError = vi.fn()
+    const { socket, factory } = connected({
+      onError,
+      heartbeat: { intervalMs: 1000, timeoutMs: 5000 },
+    })
+    const first = factory.last
+    first.send = () => { throw new Error('ping write failed') }
+    vi.advanceTimersByTime(1000)
+    expect(first.readyState).toBe(3)
+    expect(socket.getStatus()).toBe('reconnecting')
+    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: 'DISCONNECTED' }))
+  })
+
+  it('keeps the connection open when heartbeat ping encode is skipped', () => {
+    const onProtocolError = vi.fn()
+    const protocol: ProtocolAdapter = {
+      encode(frame) {
+        if (frame.type === 'ping') throw new Error('cannot encode ping')
+        return JSON.stringify(frame)
+      },
+      decode: (data) => defaultJsonProtocolAdapter.decode(data),
+    }
+    const { socket, factory } = connected({
+      protocol,
+      onProtocolError,
+      heartbeat: { intervalMs: 1000, timeoutMs: 200 },
+    })
+    vi.advanceTimersByTime(1250)
+    expect(onProtocolError).toHaveBeenCalledWith(expect.objectContaining({ code: 'PROTOCOL_ERROR' }))
+    expect(factory.last.readyState).toBe(1)
+    expect(socket.getStatus()).toBe('open')
+  })
+
+  it('isolates transport.close() errors in startConnection and disconnect', () => {
+    const closeError = new Error('close boom')
+    const onError = vi.fn()
+    const factory = createMockFactory()
+    const socket: TopicSocket = createTopicSocket({
+      url: 'ws://test.invalid',
+      onError,
+      heartbeat: false,
+      createWebSocket: (url) => {
+        const transport = factory.createWebSocket(url)
+        transport.close = () => { throw closeError }
+        socket.disconnect()
+        return transport
+      },
+    })
+    expect(() => socket.connect()).not.toThrow()
+    expect(onError).toHaveBeenCalledWith(closeError)
+
+    const disconnectError = new Error('disconnect close boom')
+    const onDisconnectError = vi.fn()
+    const ctx = connected({ onError: onDisconnectError })
+    ctx.factory.last.close = () => { throw disconnectError }
+    expect(() => ctx.socket.disconnect()).not.toThrow()
+    expect(ctx.socket.getStatus()).toBe('closed')
+    expect(onDisconnectError).toHaveBeenCalledWith(disconnectError)
+  })
+
+  it('abandons the connection when unsubscribe leave fails to send', () => {
+    const onError = vi.fn()
+    const { socket, factory } = connected({ onError })
+    const unsubscribe = socket.subscribe('doc:1', {})
+    const first = factory.last
+    first.send = () => { throw new Error('leave failed') }
+    unsubscribe()
+    expect(first.readyState).toBe(3)
+    expect(socket.getStatus()).toBe('reconnecting')
+    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: 'DISCONNECTED' }))
+  })
+
+  it('keeps queue size within maxQueueSize when onError re-entrantly enqueues during flush rollback', async () => {
+    const factory = createMockFactory()
+    let reentered = false
+    let reentrantRequest: Promise<unknown> | undefined
+    const socket = createTopicSocket<Incoming, Outgoing>({
+      url: 'ws://test.invalid',
+      createWebSocket: factory.createWebSocket,
+      heartbeat: false,
+      maxQueueSize: 1,
+      onError() {
+        if (reentered) return
+        reentered = true
+        reentrantRequest = socket.request('doc:1', 'snapshot', { depth: 99 })
+      },
+    })
+    sockets.push(socket)
+    socket.send('doc:1', 'snapshot', { depth: 1 })
+    socket.connect()
+    const first = factory.last
+    first.send = () => { throw new Error('flush failed') }
+    first.open()
+    expect(socket.getQueueSize()).toBe(1)
+    expect(socket.getStatus()).toBe('reconnecting')
+    await expect(reentrantRequest).rejects.toMatchObject({ code: 'DISCONNECTED', message: 'The outbound queue is full' })
+  })
+
+  it('ignores non-function handler properties without throwing', () => {
+    const { socket, factory } = connected()
+    socket.subscribe('doc:1', { price: 'not-a-function' as unknown as Incoming['price'] & (() => void) })
+    expect(() => factory.last.receive(price(1))).not.toThrow()
+  })
+
+  it.each(['__proto__', 'constructor', 'toString'])('does not invoke prototype methods for event %s', (event) => {
+    const { socket, factory } = connected()
+    const inheritedSpy = vi.fn()
+    const proto = { constructor: inheritedSpy, toString: inheritedSpy }
+    const handlers = Object.create(proto) as Record<string, unknown>
+    socket.subscribe('doc:1', handlers)
+    expect(() => factory.last.receive(JSON.stringify({
+      type: 'event',
+      topic: 'doc:1',
+      event,
+      payload: {},
+    }))).not.toThrow()
+    expect(inheritedSpy).not.toHaveBeenCalled()
+  })
+
+  it.each<unknown>([
+    123,
+    null,
+    undefined,
+    '{broken',
+    'null',
+    '[]',
+    '"str"',
+    '42',
+    '{}',
+    '{"type":"unknown"}',
+    '{"type":"join"}',
+    '{"type":"leave","topic":123}',
+    '{"type":"event","topic":"a"}',
+    '{"type":"event","topic":"a","event":"b","ref":123}',
+    '{"type":"reply","ref":1,"ok":true}',
+    '{"type":"reply","ref":"1","ok":"yes"}',
+  ])('rejects malformed JSON frame %j', (raw) => {
+    expect(() => defaultJsonProtocolAdapter.decode(raw)).toThrow(expect.objectContaining({ code: 'PROTOCOL_ERROR' }))
+  })
+
+  it.each<Partial<TopicSocketOptions>>([
+    { maxQueueSize: -1 },
+    { maxQueueSize: 1.5 },
+    { maxQueueSize: Number.NaN },
+    { maxQueueSize: Number.POSITIVE_INFINITY },
+    { requestTimeoutMs: Number.NaN },
+    { requestTimeoutMs: Number.NEGATIVE_INFINITY },
+    { reconnect: { initialDelayMs: -5 } },
+    { reconnect: { initialDelayMs: 1.2 } },
+    { reconnect: { maxDelayMs: Number.NaN } },
+    { reconnect: { maxAttempts: -1 } },
+    { reconnect: { maxAttempts: 0.5 } },
+    { reconnect: { maxAttempts: Number.POSITIVE_INFINITY } },
+    { heartbeat: { intervalMs: Number.NaN } },
+    { heartbeat: { timeoutMs: -1 } },
+  ])('rejects invalid numeric option %o', (options) => {
+    expect(() => setup(options)).toThrow(RangeError)
+  })
 })
 
 describe('M7: svelte subscriber isolation', () => {
@@ -411,6 +571,23 @@ describe('H2/M8: react', () => {
     view.unmount()
     await Promise.resolve()
     expect(factory.last.readyState).toBe(3)
+  })
+
+  it('drops events delivered between useLayoutEffect and useEffect cleanup when enabled turns false', () => {
+    const { socket, factory } = connected()
+    const handler = vi.fn()
+
+    function Subscriber({ enabled }: { enabled: boolean }) {
+      useReactTopic(socket, 'doc:1', { price: handler }, { enabled })
+      useLayoutEffect(() => {
+        if (!enabled) factory.last.receive(price(42))
+      }, [enabled])
+      return null
+    }
+
+    const view = render(createElement(Subscriber, { enabled: true }))
+    view.rerender(createElement(Subscriber, { enabled: false }))
+    expect(handler).not.toHaveBeenCalled()
   })
 })
 

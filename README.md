@@ -63,8 +63,9 @@ Use `getStatus()` for the current status and `onStatusChange(listener)` for futu
 | `protocol` | `defaultJsonProtocolAdapter` |
 | `createWebSocket` | The global `WebSocket` constructor |
 | `onProtocolError` | None |
+| `onError` | None |
 
-Set `reconnect` or `heartbeat` to `false` to disable it. Supply `reconnect.initialDelayMs` and `reconnect.maxDelayMs`, or `heartbeat.intervalMs` and `heartbeat.timeoutMs`, to customize timings. Reconnect attempts are unlimited by default; `reconnect.maxAttempts` caps consecutive failures, after which the status becomes `closed`, the queue is cleared, and pending requests reject with `DISCONNECTED`. A successful open resets the count.
+Set `reconnect` or `heartbeat` to `false` to disable it. Supply `reconnect.initialDelayMs` and `reconnect.maxDelayMs`, or `heartbeat.intervalMs` and `heartbeat.timeoutMs`, to customize timings. Pass `reconnect.shouldReconnect(event)` to stop reconnecting on specific close events (for example, auth rejection codes). Reconnect attempts are unlimited by default; `reconnect.maxAttempts` caps consecutive failures, after which the status becomes `closed`, the queue is cleared, and pending requests reject with `DISCONNECTED`. The backoff count resets after the connection stays open past the stability window (`min(initialDelayMs, 1000)` ms) or receives a `pong`.
 
 ## JSON frames
 

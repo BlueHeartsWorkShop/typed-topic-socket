@@ -41,14 +41,15 @@ export function useTopic<TIncoming extends object, TOutgoing extends object>(
   handlers: TopicHandlers<NoInfer<TIncoming>>,
   { enabled = true }: { enabled?: boolean } = {},
 ): void {
-  const latest = useRef({ socket, topic, handlers })
+  const latest = useRef({ socket, topic, handlers, enabled })
   useCommitEffect(() => {
-    latest.current = { socket, topic, handlers }
-  }, [socket, topic, handlers])
+    latest.current = { socket, topic, handlers, enabled }
+  }, [socket, topic, handlers, enabled])
 
   useEffect(() => {
     if (!enabled || topic == null) return
-    const isCurrent = () => latest.current.socket === socket && latest.current.topic === topic
+    const isCurrent = () =>
+      latest.current.enabled && latest.current.socket === socket && latest.current.topic === topic
     const forwardingHandlers = new Proxy<TopicHandlers<TIncoming>>({}, {
       get: (_target, key) => (isCurrent() ? Reflect.get(latest.current.handlers, key) : undefined),
       getOwnPropertyDescriptor(_target, key) {

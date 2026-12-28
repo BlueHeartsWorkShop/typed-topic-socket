@@ -1,6 +1,6 @@
 {
   "name": "typed-topic-socket",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Zero-dependency, framework-agnostic, ref-counted typed WebSocket topic client for TypeScript, React, Vue 3, and Svelte.",
   "license": "MIT",
   "type": "module",

@@ -322,7 +322,7 @@ export function createTopicSocket<
           if (connection !== current) break
           if (!subscribers.has(subscriber) || !Object.hasOwn(subscriber.handlers, event)) continue
           const handler = subscriber.handlers[eventName]
-          if (handler) notify(() => handler(payload as TIncoming[typeof eventName]))
+          if (typeof handler === 'function') notify(() => handler(payload as TIncoming[typeof eventName]))
         }
         break
       }
@@ -364,7 +364,11 @@ export function createTopicSocket<
     })
 
     if (attempt !== generation) {
-      transport.close()
+      try {
+        transport.close()
+      } catch (error) {
+        reportError(error)
+      }
       return
     }
     connection = current
@@ -391,6 +395,12 @@ export function createTopicSocket<
           if (status !== 'closed' && wanted) {
             if (request) request.sent = false
             queue.unshift(entry)
+            while (queue.length > maxQueueSize) {
+              const dropped = queue.pop()
+              if (dropped?.ref !== undefined) {
+                rejectRequest(dropped.ref, new TopicSocketError('DISCONNECTED', 'The outbound queue is full'))
+              }
+            }
           }
           abandon()
           return
@@ -405,7 +415,11 @@ export function createTopicSocket<
         heartbeatTimer = setInterval(() => {
           if (connection !== current || transport.readyState !== OPEN || pongTimer !== undefined) return
           pongTimer = setTimeout(() => abandon(4000, 'Heartbeat timeout'), heartbeatTimeout)
-          writeControl(transport, { type: 'ping' })
+          const result = writeControl(transport, { type: 'ping' })
+          if (result !== 'sent') {
+            clearPongTimer()
+            if (result === 'failed') abandon()
+          }
         }, heartbeatInterval)
       }
       setStatus('open')
@@ -470,6 +484,8 @@ export function createTopicSocket<
         current.detach()
         current.transport.close()
       }
+    } catch (error) {
+      reportError(error)
     } finally {
       setStatus('closed')
     }
@@ -493,8 +509,11 @@ export function createTopicSocket<
       signal?.removeEventListener('abort', unsubscribe)
       if (subscribers.size === 0) {
         topics.delete(topic)
-        if (connection?.live && connection.joined.delete(topic)) {
-          writeControl(connection.transport, { type: 'leave', topic })
+        const active = connection
+        if (active?.live && active.joined.delete(topic)) {
+          if (writeControl(active.transport, { type: 'leave', topic }) === 'failed') {
+            active.abandon()
+          }
         }
       }
     }

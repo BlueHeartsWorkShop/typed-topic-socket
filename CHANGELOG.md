@@ -8,6 +8,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-28
+
+### Fixed
+
+- Clear `pongTimer` when heartbeat `ping` is not `'sent'`, and immediately `abandon()` when sending `ping` returns `'failed'` instead of waiting for `heartbeatTimeout` (or falsely timing out healthy connections on skipped frames).
+- Track `enabled` in React `useTopic` ref and check `latest.current.enabled` in `isCurrent()` to prevent stale event delivery between `useLayoutEffect` and `useEffect` cleanup on `enabled: true -> false`.
+- Isolate `transport.close()` exceptions in `startConnection()` and `disconnect()` through `reportError`, and call `active.abandon()` when `unsubscribe()` fails to send `leave`.
+- Trim overflow entries from the tail (and reject their pending `ref` with `DISCONNECTED`) after flush rollback `unshift` so `getQueueSize() <= maxQueueSize` holds under re-entrant `onError` enqueueing.
+- Guard event handler dispatch with `typeof handler === 'function'`.
+- Added 40 red-team regression tests in `test/redteam.test.ts` covering heartbeat ping failures/skips, React `enabled` transition race, `close()` isolation, `leave` failure, re-entrant flush queue bounds, non-function handlers, prototype-key event names, malformed JSON frames, and invalid numeric options.
+
+### Changed
+
+- Added `onError` and `reconnect.shouldReconnect` to `README.md` / `README.ko.md` and aligned backoff-reset documentation with the stability window / `pong` behavior.
+- Added the missing `[0.1.3]` compare reference link and updated `[Unreleased]` to compare from `v0.1.4...HEAD` using absolute GitHub URLs.
+
 ## [0.1.3] - 2026-12-28
 
 ### Fixed
@@ -64,7 +80,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Adapters for React, Vue 3, and Svelte 4/5 as package subpaths.
 - ESM and CommonJS builds with type declarations and no runtime dependencies.
 
-[Unreleased]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/compare/v0.1.4...HEAD
+[0.1.4]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/compare/v0.1.3...v0.1.4
+[0.1.3]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/releases/tag/v0.1.0
