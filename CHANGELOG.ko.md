@@ -8,6 +8,26 @@
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-28
+
+### Added
+
+- 연결·전송·송신 오류를 수신하는 `TopicSocketOptions.onError` 콜백 옵션 추가.
+- 특정 close 이벤트(예: 인증 실패 코드)에서 재연결을 중단할 수 있는 `ReconnectOptions.shouldReconnect` 콜백 옵션 추가.
+- 레드팀 회귀 테스트 스위트(`test/redteam.test.ts`, 37개 테스트) 추가.
+
+### Fixed
+
+- 생성된 모든 transport에 영구 `error` 리스너를 부착해 Node `ws` 환경에서 미처리 `error` 이벤트로 프로세스가 종료되는 문제 해결.
+- React `useTopicSocket`에서 Strict Mode 이중 마운트 대응(마운트 카운터 + microtask 지연 해제), `url` 변경 시 소켓 교체, `useTopic` 전환 중 이전 토픽/소켓 메시지 혼입 방지.
+- Heartbeat 타임아웃 시 closing handshake 지연을 기다리지 않고 즉시 연결을 정리해 재연결 시작.
+- Vue SSR 환경에서 `useTopicSocket`과 `useSocketStatus`의 소켓 및 리스너 누수 방지.
+- 32비트 타이머 오버플로(`> 2,147,483,647ms`) 및 0ms busy-loop 설정에 대해 `RangeError` 발생.
+- 연결 직후 끊기는 서버에서의 재연결 폭주를 막기 위해 안정 유지 시간(또는 첫 `pong`) 이후에만 백오프 카운터 초기화.
+- 오프라인 큐 적재 시점에 프레임을 즉시 인코딩하고, 재진입 오류 상황에서도 `maxQueueSize` 상한을 엄격히 유지하며 flush 송신 실패 시 미전송 프레임 복구.
+- Svelte 스토어 구독자 예외를 격리해 나머지 구독자가 정상적으로 값을 수신하도록 개선.
+- 상태 리스너 재진입 전환, 핸들러 내부 `disconnect()`, 비정상 커스텀 디코더 반환값, `join` 전송 실패, 이미 닫힌 transport 주입 등 엣지케이스 보강.
+
 ## [0.1.0] - 2026-12-28
 
 ### Added
@@ -23,5 +43,6 @@
 - React, Vue 3, Svelte 4/5용 어댑터(패키지 하위 경로).
 - 타입 선언을 포함한 ESM·CommonJS 빌드, 런타임 의존성 없음.
 
-[Unreleased]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/releases/tag/v0.1.0

@@ -15,7 +15,7 @@ function createTopicSocket<
 >(options: TopicSocketOptions): TopicSocket<TIncoming, TOutgoing>
 ```
 
-Creates a client in the `idle` state. It does not connect until `connect()` is called. Throws `RangeError` if a numeric option is not a non-negative safe integer.
+Creates a client in the `idle` state. It does not connect until `connect()` is called. Throws `RangeError` if a numeric option is not a non-negative safe integer, if a timeout or delay exceeds `2147483647`, or if a reconnect delay, heartbeat interval, or heartbeat timeout is less than `1`.
 
 ### `TopicSocketOptions`
 
@@ -24,11 +24,25 @@ interface TopicSocketOptions {
   url: string | URL
   createWebSocket?: (url: string | URL) => SocketTransport
   protocol?: ProtocolAdapter
-  reconnect?: false | { initialDelayMs?: number; maxDelayMs?: number; maxAttempts?: number }
+  reconnect?: false | ReconnectOptions
   heartbeat?: false | { intervalMs?: number; timeoutMs?: number }
   maxQueueSize?: number
   requestTimeoutMs?: number
   onProtocolError?: (error: TopicSocketError) => void
+  onError?: (error: unknown) => void
+}
+
+interface ReconnectOptions {
+  initialDelayMs?: number
+  maxDelayMs?: number
+  maxAttempts?: number
+  shouldReconnect?: (event: CloseEventLike) => boolean
+}
+
+interface CloseEventLike {
+  code: number
+  reason: string
+  wasClean?: boolean
 }
 ```
 
@@ -39,12 +53,16 @@ interface TopicSocketOptions {
 | `protocol` | `defaultJsonProtocolAdapter` | |
 | `reconnect.initialDelayMs` | `500` | |
 | `reconnect.maxDelayMs` | `30000` | |
-| `reconnect.maxAttempts` | Unlimited | Consecutive failures |
+| `reconnect.maxAttempts` | Unlimited | Consecutive failures, including connections that close before becoming stable |
+| `reconnect.shouldReconnect` | Always `true` | Return `false` to end in `closed`, for example on `1008` or `4001`. Not called when the client drops the connection itself |
 | `heartbeat.intervalMs` | `25000` | |
 | `heartbeat.timeoutMs` | `10000` | |
 | `maxQueueSize` | `100` | `0` disables queueing |
 | `requestTimeoutMs` | `10000` | |
-| `onProtocolError` | None | Errors with no caller to receive them |
+| `onProtocolError` | None | Protocol errors with no caller to receive them |
+| `onError` | None | `createWebSocket` exceptions, transport `error` events, and send failures. Exceptions it throws are ignored |
+
+The backoff resets once a connection stays open for `min(initialDelayMs, 1000)` ms or receives a pong. Outbound frames are encoded when `send` or `request` is called, so serialization errors surface immediately. Frames that fail to send while the queue is flushed stay queued for the next connection.
 
 ### `TopicSocket<TIncoming, TOutgoing>`
 

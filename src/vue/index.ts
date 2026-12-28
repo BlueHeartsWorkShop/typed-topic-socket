@@ -1,4 +1,13 @@
-import { onScopeDispose, readonly, shallowRef, toValue, watch } from 'vue'
+import {
+  getCurrentInstance,
+  getCurrentScope,
+  onMounted,
+  onScopeDispose,
+  readonly,
+  shallowRef,
+  toValue,
+  watch,
+} from 'vue'
 import type { MaybeRefOrGetter, Ref } from 'vue'
 import { createTopicSocket } from '../core/socket'
 import type { SocketStatus, TopicHandlers, TopicSocket, TopicSocketOptions } from '../core/types'
@@ -8,8 +17,21 @@ export function useTopicSocket<
   TOutgoing extends object = Record<string, unknown>,
 >(options: TopicSocketOptions): TopicSocket<TIncoming, TOutgoing> {
   const socket = createTopicSocket<TIncoming, TOutgoing>(options)
-  onScopeDispose(() => socket.disconnect())
-  socket.connect()
+  let disposed = false
+  if (getCurrentScope()) {
+    onScopeDispose(() => {
+      disposed = true
+      socket.disconnect()
+    })
+  }
+  // Mounted hooks do not run during SSR, so the server never opens a socket.
+  if (getCurrentInstance()) {
+    onMounted(() => {
+      if (!disposed) socket.connect()
+    })
+  } else if (typeof window !== 'undefined') {
+    socket.connect()
+  }
   return socket
 }
 
@@ -17,8 +39,10 @@ export function useSocketStatus<TIncoming extends object, TOutgoing extends obje
   socket: TopicSocket<TIncoming, TOutgoing>,
 ): Readonly<Ref<SocketStatus>> {
   const status = shallowRef(socket.getStatus())
-  const unsubscribe = socket.onStatusChange((next) => { status.value = next })
-  onScopeDispose(unsubscribe)
+  if (typeof window !== 'undefined') {
+    const unsubscribe = socket.onStatusChange((next) => { status.value = next })
+    if (getCurrentScope()) onScopeDispose(unsubscribe)
+  }
   return readonly(status)
 }
 

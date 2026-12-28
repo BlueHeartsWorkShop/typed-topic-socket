@@ -162,13 +162,14 @@ describe('reconnect', () => {
     expect(socket.getStatus()).toBe('reconnecting')
   })
 
-  it('resets the backoff after a successful open', () => {
+  it('resets the backoff after a stable open', () => {
     const { factory } = connected({ reconnect: { initialDelayMs: 100 } })
     factory.last.close(1006)
     vi.advanceTimersByTime(50)
     factory.last.close(1006)
     vi.advanceTimersByTime(100)
     factory.last.open()
+    vi.advanceTimersByTime(100)
     factory.last.close(1006)
     vi.advanceTimersByTime(50)
     expect(factory.sockets).toHaveLength(4)

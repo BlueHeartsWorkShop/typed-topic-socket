@@ -26,6 +26,10 @@ export class MockWebSocket implements SocketTransport {
     this.listeners.get(type)?.delete(listener as Listener)
   }
 
+  listenerCount(type: string): number {
+    return this.listeners.get(type)?.size ?? 0
+  }
+
   /** Sent JSON frames, parsed. */
   get frames(): TopicFrame[] {
     return this.sent.map((data) => JSON.parse(data as string) as TopicFrame)

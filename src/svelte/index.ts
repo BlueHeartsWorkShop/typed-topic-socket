@@ -80,7 +80,13 @@ export function createTopicStore<
             // The overload without a reducer uses the event payload as its state.
             value = reducer ? reducer(value, payload) : payload as unknown as State
             for (const listener of [...subscribers]) {
-              if (subscribers.has(listener)) listener(value)
+              if (!subscribers.has(listener)) continue
+              try {
+                listener(value)
+              } catch (error) {
+                // Surface the error without starving the remaining subscribers.
+                queueMicrotask(() => { throw error })
+              }
             }
           }
           stopTopic = socket.subscribe(topic, handlers)

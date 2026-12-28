@@ -24,7 +24,7 @@ const price = (topic: string, value: number) =>
 afterEach(cleanup)
 
 describe('useTopicSocket and useSocketStatus', () => {
-  it('connects on mount, keeps one socket, and disconnects on unmount', () => {
+  it('connects on mount, keeps one socket, and disconnects on unmount', async () => {
     const factory = createMockFactory()
     const view = renderHook(() => {
       const socket = useTopicSocket({
@@ -45,6 +45,7 @@ describe('useTopicSocket and useSocketStatus', () => {
     expect(factory.sockets).toHaveLength(1)
 
     view.unmount()
+    await Promise.resolve()
     expect(socket.getStatus()).toBe('closed')
     expect(factory.last.readyState).toBe(3)
   })

@@ -8,6 +8,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-28
+
+### Added
+
+- `onError` callback option on `TopicSocketOptions` for connection, transport, and send failures.
+- `shouldReconnect` callback option on `ReconnectOptions` to stop reconnecting on specific close events (e.g. auth rejection codes).
+- Red-team regression test suite (`test/redteam.test.ts`, 37 tests).
+
+### Fixed
+
+- Always attach a persistent `error` listener on created transports so Node `ws` instances never crash with uncaught `error` events.
+- Defer `disconnect()` in React `useTopicSocket` via a mount-counted microtask for React Strict Mode compatibility, recreate the socket when `url` changes, and guard `useTopic` forwarding against stale topic/socket transitions.
+- Immediately transition half-open connections to reconnect on heartbeat timeout instead of waiting on a stalled closing handshake.
+- Prevent Vue SSR socket/listener leaks in `useTopicSocket` and `useSocketStatus`.
+- Reject 32-bit timer overflow (`> 2,147,483,647ms`) and zero-delay busy-loop timer options with `RangeError`.
+- Delay backoff reset until a short stability window (or first `pong`) to prevent open-then-close reconnect storms.
+- Eagerly encode outbound frames at enqueue time, enforce `maxQueueSize` strictly under re-entrant errors, and restore unsent frames on flush send failure.
+- Isolate throwing Svelte store subscribers so remaining subscribers still receive updates.
+- Harden re-entrant status transitions, handler-triggered disconnects, malformed custom decoder outputs, failed `join` control frames, and pre-closed injected transports.
+
 ## [0.1.0] - 2026-12-28
 
 ### Added
@@ -23,5 +43,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Adapters for React, Vue 3, and Svelte 4/5 as package subpaths.
 - ESM and CommonJS builds with type declarations and no runtime dependencies.
 
-[Unreleased]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/releases/tag/v0.1.0

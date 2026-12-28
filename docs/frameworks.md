@@ -25,14 +25,14 @@ export function Ticker({ symbol }: { symbol: string | null }) {
 }
 ```
 
-- `useTopicSocket(options)` creates one socket per component, connects in an effect, and disconnects on cleanup. Later changes to `options` are ignored; change the component's `key` to recreate the socket.
+- `useTopicSocket(options)` creates one socket per component, connects in an effect, and disconnects in a microtask after unmount. When `String(options.url)` changes, it returns a new socket built from the current options and disconnects the old one, discarding its queue. Other option changes are ignored; change the component's `key` to apply them.
 - `useSocketStatus(socket)` returns the current status. The server snapshot is `'idle'`.
 - `useTopic(socket, topic, handlers, { enabled })` subscribes while the component is mounted. It always calls the latest handlers, so you do not need to memoize them. It resubscribes only when `socket`, `topic`, or `enabled` changes. A `null` or `undefined` topic, or `enabled: false`, skips the subscription.
 
 Create the socket once near the root and pass it down, for example with context, to share one connection.
 
-::: warning Sending on mount under Strict Mode
-Strict Mode runs effects, cleans them up, and runs them again. A child's effect re-runs before its parent reconnects, so calling `send` there while a parent owns the socket throws `DISCONNECTED`. Send in response to events, or once `useSocketStatus` reports `'open'`.
+::: tip Strict Mode
+The socket survives Strict Mode's extra effect cycle, so child effects can call `send` or `request` on mount; frames are queued until the socket opens. Because effects run twice in development, such a call is made twice.
 :::
 
 ## Vue 3
@@ -64,8 +64,8 @@ useTopic(socket, () => props.channel, {
 
 Call the composables inside an active effect scope, such as `setup`.
 
-- `useTopicSocket(options)` creates the socket, connects **immediately**, and disconnects when the scope is disposed. With server-side rendering, call it on the client only.
-- `useSocketStatus(socket)` returns a readonly ref.
+- `useTopicSocket(options)` creates the socket and disconnects when the scope is disposed. In a component it connects on mount; in an effect scope outside a component it connects immediately, in the browser only. Server-side rendering never opens a socket.
+- `useSocketStatus(socket)` returns a readonly ref. Without a `window`, it does not subscribe to changes.
 - `useTopic(socket, topic, handlers, { enabled })` accepts a value, ref, or getter for `topic` and `enabled`. It resubscribes synchronously when they change. Handlers are captured when the subscription is made.
 
 ## Svelte 4 and 5

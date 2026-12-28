@@ -41,15 +41,31 @@ export type SocketTransport = Pick<
   'readyState' | 'send' | 'close' | 'addEventListener' | 'removeEventListener'
 >
 
+export interface CloseEventLike {
+  code: number
+  reason: string
+  wasClean?: boolean
+}
+
+export interface ReconnectOptions {
+  initialDelayMs?: number
+  maxDelayMs?: number
+  maxAttempts?: number
+  /** Return false to stop reconnecting after a close event, for example on an auth failure. */
+  shouldReconnect?: (event: CloseEventLike) => boolean
+}
+
 export interface TopicSocketOptions {
   url: string | URL
   createWebSocket?: (url: string | URL) => SocketTransport
   protocol?: ProtocolAdapter
-  reconnect?: false | { initialDelayMs?: number; maxDelayMs?: number; maxAttempts?: number }
+  reconnect?: false | ReconnectOptions
   heartbeat?: false | { intervalMs?: number; timeoutMs?: number }
   maxQueueSize?: number
   requestTimeoutMs?: number
   onProtocolError?: (error: TopicSocketError) => void
+  /** Connection failures, transport error events, and send failures. */
+  onError?: (error: unknown) => void
 }
 
 export interface SubscriptionOptions {

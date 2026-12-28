@@ -15,7 +15,7 @@ function createTopicSocket<
 >(options: TopicSocketOptions): TopicSocket<TIncoming, TOutgoing>
 ```
 
-`idle` 상태의 클라이언트를 만듭니다. `connect()`를 호출하기 전에는 연결하지 않습니다. 숫자 옵션이 0 이상의 안전한 정수가 아니면 `RangeError`를 던집니다.
+`idle` 상태의 클라이언트를 만듭니다. `connect()`를 호출하기 전에는 연결하지 않습니다. 숫자 옵션이 0 이상의 안전한 정수가 아니거나, 시간 값이 `2147483647`을 넘거나, 재연결 지연·heartbeat 간격·heartbeat 제한 시간이 `1`보다 작으면 `RangeError`를 던집니다.
 
 ### `TopicSocketOptions`
 
@@ -24,11 +24,25 @@ interface TopicSocketOptions {
   url: string | URL
   createWebSocket?: (url: string | URL) => SocketTransport
   protocol?: ProtocolAdapter
-  reconnect?: false | { initialDelayMs?: number; maxDelayMs?: number; maxAttempts?: number }
+  reconnect?: false | ReconnectOptions
   heartbeat?: false | { intervalMs?: number; timeoutMs?: number }
   maxQueueSize?: number
   requestTimeoutMs?: number
   onProtocolError?: (error: TopicSocketError) => void
+  onError?: (error: unknown) => void
+}
+
+interface ReconnectOptions {
+  initialDelayMs?: number
+  maxDelayMs?: number
+  maxAttempts?: number
+  shouldReconnect?: (event: CloseEventLike) => boolean
+}
+
+interface CloseEventLike {
+  code: number
+  reason: string
+  wasClean?: boolean
 }
 ```
 
@@ -39,12 +53,16 @@ interface TopicSocketOptions {
 | `protocol` | `defaultJsonProtocolAdapter` | |
 | `reconnect.initialDelayMs` | `500` | |
 | `reconnect.maxDelayMs` | `30000` | |
-| `reconnect.maxAttempts` | 무제한 | 연속 실패 횟수 |
+| `reconnect.maxAttempts` | 무제한 | 연속 실패 횟수. 안정되기 전에 닫힌 연결도 포함 |
+| `reconnect.shouldReconnect` | 항상 `true` | `false`를 반환하면 `closed`로 종료(예: `1008`, `4001`). 클라이언트가 스스로 연결을 버릴 때는 호출하지 않음 |
 | `heartbeat.intervalMs` | `25000` | |
 | `heartbeat.timeoutMs` | `10000` | |
 | `maxQueueSize` | `100` | `0`이면 큐 비활성화 |
 | `requestTimeoutMs` | `10000` | |
-| `onProtocolError` | 없음 | 받을 호출자가 없는 오류 |
+| `onProtocolError` | 없음 | 받을 호출자가 없는 프로토콜 오류 |
+| `onError` | 없음 | `createWebSocket` 예외, transport `error` 이벤트, 전송 실패. 콜백이 던진 예외는 무시 |
+
+연결이 `min(initialDelayMs, 1000)` ms 동안 유지되거나 pong을 받으면 백오프를 초기화합니다. 송신 프레임은 `send`·`request` 호출 시점에 인코딩하므로 직렬화 오류가 바로 드러납니다. 큐를 비우는 중 전송에 실패한 프레임은 다음 연결을 위해 큐에 남습니다.
 
 ### `TopicSocket<TIncoming, TOutgoing>`
 

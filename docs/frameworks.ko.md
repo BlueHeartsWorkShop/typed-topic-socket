@@ -25,14 +25,14 @@ export function Ticker({ symbol }: { symbol: string | null }) {
 }
 ```
 
-- `useTopicSocket(options)`는 컴포넌트마다 소켓 하나를 만들고 effect에서 연결하며 cleanup에서 해제합니다. 이후의 `options` 변경은 무시됩니다. 소켓을 다시 만들려면 컴포넌트의 `key`를 바꾸세요.
+- `useTopicSocket(options)`는 컴포넌트마다 소켓 하나를 만들고 effect에서 연결하며, unmount 후 microtask에서 해제합니다. `String(options.url)`이 바뀌면 현재 옵션으로 만든 새 소켓을 반환하고 이전 소켓은 큐를 버린 채 해제합니다. 그 밖의 옵션 변경은 무시되므로 적용하려면 컴포넌트의 `key`를 바꾸세요.
 - `useSocketStatus(socket)`는 현재 상태를 반환합니다. 서버 스냅샷은 `'idle'`입니다.
 - `useTopic(socket, topic, handlers, { enabled })`는 마운트된 동안 구독합니다. 항상 최신 핸들러를 호출하므로 메모이제이션이 필요 없습니다. `socket`, `topic`, `enabled`가 바뀔 때만 다시 구독합니다. 토픽이 `null`·`undefined`이거나 `enabled: false`이면 구독하지 않습니다.
 
 연결 하나를 공유하려면 루트 근처에서 소켓을 만들고 context 등으로 전달하세요.
 
-::: warning Strict Mode에서 마운트 시 전송
-Strict Mode는 effect를 실행하고, 정리한 뒤, 다시 실행합니다. 자식의 effect는 부모가 다시 연결하기 전에 실행되므로, 부모가 소유한 소켓에 자식 effect에서 `send`를 호출하면 `DISCONNECTED` 예외가 발생합니다. 이벤트에 대한 응답으로 보내거나 `useSocketStatus`가 `'open'`이 된 뒤에 보내세요.
+::: tip Strict Mode
+소켓은 Strict Mode의 추가 effect 주기에도 유지되므로 자식 effect에서 마운트 시 `send`·`request`를 호출할 수 있습니다. 프레임은 소켓이 열릴 때까지 큐에 보관됩니다. 개발 모드에서는 effect가 두 번 실행되므로 이 호출도 두 번 일어납니다.
 :::
 
 ## Vue 3
@@ -64,8 +64,8 @@ useTopic(socket, () => props.channel, {
 
 `setup`처럼 활성 effect scope 안에서 호출하세요.
 
-- `useTopicSocket(options)`는 소켓을 만들고 **즉시** 연결하며 scope가 해제되면 연결을 끊습니다. SSR에서는 클라이언트에서만 호출하세요.
-- `useSocketStatus(socket)`는 읽기 전용 ref를 반환합니다.
+- `useTopicSocket(options)`는 소켓을 만들고 scope가 해제되면 연결을 끊습니다. 컴포넌트에서는 마운트 시 연결하고, 컴포넌트 밖 effect scope에서는 브라우저에 한해 즉시 연결합니다. SSR에서는 소켓을 열지 않습니다.
+- `useSocketStatus(socket)`는 읽기 전용 ref를 반환합니다. `window`가 없으면 변경을 구독하지 않습니다.
 - `useTopic(socket, topic, handlers, { enabled })`의 `topic`과 `enabled`에는 값, ref, getter를 전달할 수 있습니다. 값이 바뀌면 동기적으로 다시 구독합니다. 핸들러는 구독 시점의 것을 사용합니다.
 
 ## Svelte 4·5
