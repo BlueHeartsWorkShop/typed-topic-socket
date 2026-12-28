@@ -96,3 +96,9 @@ For React and Vue, pass a nullish topic or `enabled: false` to skip the subscrip
 - [Releasing](https://blueheartsworkshop.github.io/typed-topic-socket/releasing)
 
 [Changelog](https://github.com/BlueHeartsWorkShop/typed-topic-socket/blob/main/CHANGELOG.md) · [Contributing](https://github.com/BlueHeartsWorkShop/typed-topic-socket/blob/main/CONTRIBUTING.md) · [Security](https://github.com/BlueHeartsWorkShop/typed-topic-socket/blob/main/SECURITY.md) · [MIT License](https://github.com/BlueHeartsWorkShop/typed-topic-socket/blob/main/LICENSE)
+
+## Engineering Note
+
+Read the full architecture deep dive and design trade-offs on the engineering blog:
+
+- [Ref-Counted Topic Multiplexing & React StrictMode WebSocket Lifecycle](https://blueheartsworkshop.github.io/notes/typed-topic-socket-refcount.html)

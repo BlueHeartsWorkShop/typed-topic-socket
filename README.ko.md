@@ -96,3 +96,9 @@ React와 Vue의 `useTopic`에서 토픽을 `null`이나 `undefined`로 전달하
 - [릴리스](https://blueheartsworkshop.github.io/typed-topic-socket/ko/releasing)
 
 [변경 이력](https://github.com/BlueHeartsWorkShop/typed-topic-socket/blob/main/CHANGELOG.ko.md) · [기여 안내](https://github.com/BlueHeartsWorkShop/typed-topic-socket/blob/main/CONTRIBUTING.md) · [보안 정책](https://github.com/BlueHeartsWorkShop/typed-topic-socket/blob/main/SECURITY.md) · [MIT 라이선스](https://github.com/BlueHeartsWorkShop/typed-topic-socket/blob/main/LICENSE)
+
+## 엔지니어링 노트
+
+설계 배경과 핵심 아키텍처 트레이드오프는 기술 블로그에서 자세히 다룹니다:
+
+- [참조 카운트 토픽 멀티플렉싱과 React StrictMode 웹소켓 생명주기](https://blueheartsworkshop.github.io/notes/typed-topic-socket-refcount.html)
