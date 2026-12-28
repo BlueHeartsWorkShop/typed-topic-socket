@@ -49,7 +49,10 @@ export default defineConfig({
   sitemap: { hostname: site },
   rewrites: { ':page.ko.md': 'ko/:page.md' },
   markdown: { config: bilingualLinks },
-  head: [['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}favicon.svg` }]],
+  head: [
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}favicon.svg` }],
+    ['meta', { property: 'og:image', content: 'https://blueheartsworkshop.github.io/assets/notes/typed-topic-socket/refcount-fanout.svg' }],
+  ],
 
   transformHead({ pageData, title, description }) {
     if (pageData.isNotFound) return []
