@@ -1,0 +1,195 @@
+# API reference
+
+[한국어](./api.ko.md)
+
+## `typed-topic-socket`
+
+Value exports: `createTopicSocket`, `defaultJsonProtocolAdapter`, `TopicSocketError`.
+
+### `createTopicSocket`
+
+```ts
+function createTopicSocket<
+  TIncoming extends object = Record<string, unknown>,
+  TOutgoing extends object = Record<string, unknown>,
+>(options: TopicSocketOptions): TopicSocket<TIncoming, TOutgoing>
+```
+
+Creates a client in the `idle` state. It does not connect until `connect()` is called. Throws `RangeError` if a numeric option is not a non-negative safe integer.
+
+### `TopicSocketOptions`
+
+```ts
+interface TopicSocketOptions {
+  url: string | URL
+  createWebSocket?: (url: string | URL) => SocketTransport
+  protocol?: ProtocolAdapter
+  reconnect?: false | { initialDelayMs?: number; maxDelayMs?: number; maxAttempts?: number }
+  heartbeat?: false | { intervalMs?: number; timeoutMs?: number }
+  maxQueueSize?: number
+  requestTimeoutMs?: number
+  onProtocolError?: (error: TopicSocketError) => void
+}
+```
+
+| Option | Default | Notes |
+| --- | --- | --- |
+| `url` | Required | Passed to `createWebSocket` on every attempt |
+| `createWebSocket` | `(url) => new WebSocket(url)` | If it throws, a reconnect is scheduled |
+| `protocol` | `defaultJsonProtocolAdapter` | |
+| `reconnect.initialDelayMs` | `500` | |
+| `reconnect.maxDelayMs` | `30000` | |
+| `reconnect.maxAttempts` | Unlimited | Consecutive failures |
+| `heartbeat.intervalMs` | `25000` | |
+| `heartbeat.timeoutMs` | `10000` | |
+| `maxQueueSize` | `100` | `0` disables queueing |
+| `requestTimeoutMs` | `10000` | |
+| `onProtocolError` | None | Errors with no caller to receive them |
+
+### `TopicSocket<TIncoming, TOutgoing>`
+
+| Method | Description |
+| --- | --- |
+| `connect(): void` | Starts connecting from `idle` or `closed`; otherwise does nothing |
+| `disconnect(): void` | Closes, clears the queue, and rejects pending requests. Subscriptions remain |
+| `getStatus(): SocketStatus` | Current status |
+| `onStatusChange(listener): () => void` | Observes future changes; returns an unsubscribe function |
+| `getActiveTopics(): string[]` | Topics with at least one subscriber |
+| `getSubscriberCount(topic): number` | Subscribers for a topic |
+| `getQueueSize(): number` | Frames waiting to be sent |
+| `subscribe(topic, handlers, options?): () => void` | Adds a subscriber. An already aborted signal adds nothing |
+| `send(topic, event, payload): void` | Sends or queues an event. Throws `TopicSocketError` if it cannot |
+| `request(topic, event, payload, options?): Promise<unknown>` | Sends an event and waits for its reply |
+
+`event` must be a key of `TOutgoing`, and `payload` its value type.
+
+An exception thrown by an event handler or status listener is rethrown in a microtask, so other listeners still run.
+
+### `SubscriptionOptions` and `RequestOptions`
+
+```ts
+interface SubscriptionOptions {
+  signal?: AbortSignal
+}
+
+interface RequestOptions extends SubscriptionOptions {
+  timeoutMs?: number
+}
+```
+
+### `SocketStatus`
+
+```ts
+type SocketStatus = 'idle' | 'connecting' | 'open' | 'reconnecting' | 'closed'
+```
+
+### `TopicSocketError`
+
+```ts
+class TopicSocketError extends Error {
+  constructor(code: TopicSocketErrorCode, message: string, options?: ErrorOptions)
+  readonly code: TopicSocketErrorCode
+}
+```
+
+| Code | Meaning |
+| --- | --- |
+| `TIMEOUT` | No reply within the timeout |
+| `ABORTED` | The request's signal was aborted |
+| `DISCONNECTED` | Closed, send failed, or dropped from the queue |
+| `REPLY_ERROR` | The server replied with `ok: false`; `cause` holds `error` |
+| `PROTOCOL_ERROR` | The protocol adapter failed |
+
+### Protocol types
+
+```ts
+type TopicFrame =
+  | { type: 'join' | 'leave'; topic: string }
+  | { type: 'event'; topic: string; event: string; payload: unknown; ref?: string }
+  | { type: 'ping' | 'pong' }
+  | { type: 'reply'; ref: string; ok: true; payload?: unknown }
+  | { type: 'reply'; ref: string; ok: false; error?: unknown }
+
+interface ProtocolAdapter {
+  encode(frame: TopicFrame): string | ArrayBufferLike | Blob | ArrayBufferView
+  decode(data: unknown): TopicFrame
+}
+```
+
+`defaultJsonProtocolAdapter` implements [the JSON protocol](./protocol.md).
+
+### Other types
+
+```ts
+type EventName<Events extends object> = Extract<keyof Events, string>
+
+type TopicHandlers<Events extends object> = {
+  [Event in EventName<Events>]?: (payload: Events[Event]) => void
+}
+
+type SocketTransport = Pick<
+  WebSocket,
+  'readyState' | 'send' | 'close' | 'addEventListener' | 'removeEventListener'
+>
+```
+
+## `typed-topic-socket/react`
+
+```ts
+function useTopicSocket<TIncoming, TOutgoing>(
+  options: TopicSocketOptions,
+): TopicSocket<TIncoming, TOutgoing>
+
+function useSocketStatus(socket): SocketStatus
+
+function useTopic(
+  socket,
+  topic: string | null | undefined,
+  handlers: TopicHandlers<TIncoming>,
+  options?: { enabled?: boolean },
+): void
+```
+
+## `typed-topic-socket/vue`
+
+```ts
+function useTopicSocket<TIncoming, TOutgoing>(
+  options: TopicSocketOptions,
+): TopicSocket<TIncoming, TOutgoing>
+
+function useSocketStatus(socket): Readonly<Ref<SocketStatus>>
+
+function useTopic(
+  socket,
+  topic: MaybeRefOrGetter<string | null | undefined>,
+  handlers: TopicHandlers<TIncoming>,
+  options?: { enabled?: MaybeRefOrGetter<boolean> },
+): void
+```
+
+## `typed-topic-socket/svelte`
+
+```ts
+interface Readable<Value> {
+  subscribe(run: (value: Value) => void): () => void
+}
+
+function createStatusStore(socket): Readable<SocketStatus>
+
+function createTopicStore(
+  socket,
+  topic: string,
+  event: Event,
+  initialValue: TIncoming[Event],
+): Readable<TIncoming[Event]>
+
+function createTopicStore<State>(
+  socket,
+  topic: string,
+  event: Event,
+  initialValue: State,
+  reducer: (state: State, payload: TIncoming[Event]) => State,
+): Readable<State>
+```
+
+The `Readable` type is exported from this subpath. Adapter signatures above omit some generic parameters and argument types for brevity. See [Frameworks](./frameworks.md) for behavior.

@@ -1,0 +1,105 @@
+# Frameworks
+
+[한국어](./frameworks.ko.md)
+
+Each adapter is a package subpath, and its framework is an optional peer dependency: React 18+, Vue 3.3+, or Svelte 4+.
+
+## React
+
+```tsx
+import { useState } from 'react'
+import { useSocketStatus, useTopic, useTopicSocket } from 'typed-topic-socket/react'
+
+type Incoming = { price: { value: number } }
+
+export function Ticker({ symbol }: { symbol: string | null }) {
+  const socket = useTopicSocket<Incoming>({ url: 'wss://example.com/socket' })
+  const status = useSocketStatus(socket)
+  const [price, setPrice] = useState<number>()
+
+  useTopic(socket, symbol && `ticker:${symbol}`, {
+    price: ({ value }) => setPrice(value),
+  })
+
+  return <p>{status}: {price ?? '-'}</p>
+}
+```
+
+- `useTopicSocket(options)` creates one socket per component, connects in an effect, and disconnects on cleanup. Later changes to `options` are ignored; change the component's `key` to recreate the socket.
+- `useSocketStatus(socket)` returns the current status. The server snapshot is `'idle'`.
+- `useTopic(socket, topic, handlers, { enabled })` subscribes while the component is mounted. It always calls the latest handlers, so you do not need to memoize them. It resubscribes only when `socket`, `topic`, or `enabled` changes. A `null` or `undefined` topic, or `enabled: false`, skips the subscription.
+
+Create the socket once near the root and pass it down, for example with context, to share one connection.
+
+::: warning Sending on mount under Strict Mode
+Strict Mode runs effects, cleans them up, and runs them again. A child's effect re-runs before its parent reconnects, so calling `send` there while a parent owns the socket throws `DISCONNECTED`. Send in response to events, or once `useSocketStatus` reports `'open'`.
+:::
+
+## Vue 3
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+import { useSocketStatus, useTopic, useTopicSocket } from 'typed-topic-socket/vue'
+
+type Incoming = { notice: { message: string } }
+
+const props = defineProps<{ channel: string | null }>()
+const socket = useTopicSocket<Incoming>({ url: 'wss://example.com/socket' })
+const status = useSocketStatus(socket)
+const messages = ref<string[]>([])
+
+useTopic(socket, () => props.channel, {
+  notice: ({ message }) => messages.value.push(message),
+})
+</script>
+
+<template>
+  <p>{{ status }}</p>
+  <ul>
+    <li v-for="(message, index) in messages" :key="index">{{ message }}</li>
+  </ul>
+</template>
+```
+
+Call the composables inside an active effect scope, such as `setup`.
+
+- `useTopicSocket(options)` creates the socket, connects **immediately**, and disconnects when the scope is disposed. With server-side rendering, call it on the client only.
+- `useSocketStatus(socket)` returns a readonly ref.
+- `useTopic(socket, topic, handlers, { enabled })` accepts a value, ref, or getter for `topic` and `enabled`. It resubscribes synchronously when they change. Handlers are captured when the subscription is made.
+
+## Svelte 4 and 5
+
+The adapter returns objects that follow the Svelte store contract. Create the socket yourself and manage its lifetime.
+
+```svelte
+<script lang="ts">
+  import { onDestroy, onMount } from 'svelte'
+  import { createTopicSocket } from 'typed-topic-socket'
+  import { createStatusStore, createTopicStore } from 'typed-topic-socket/svelte'
+
+  type Incoming = { sample: { percent: number } }
+
+  const socket = createTopicSocket<Incoming>({ url: 'wss://example.com/socket' })
+  const status = createStatusStore(socket)
+  const latest = createTopicStore(socket, 'metrics:cpu', 'sample', { percent: 0 })
+  const history = createTopicStore(
+    socket,
+    'metrics:cpu',
+    'sample',
+    [] as number[],
+    (values, { percent }) => [...values, percent].slice(-20),
+  )
+
+  onMount(() => socket.connect())
+  onDestroy(() => socket.disconnect())
+</script>
+
+<p>{$status}: {$latest.percent}% ({$history.length} samples)</p>
+```
+
+- `createStatusStore(socket)` emits the current status on subscribe, then each change.
+- `createTopicStore(socket, topic, event, initialValue)` holds the latest payload of one event.
+- `createTopicStore(socket, topic, event, initialValue, reducer)` accumulates state from payloads.
+
+A topic store joins its topic when the first reader subscribes and releases it after the last one leaves. It keeps its last value in between. The topic is fixed; create a new store for a different topic.

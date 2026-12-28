@@ -5,6 +5,9 @@
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
   "keywords": [
     "websocket",
     "typescript",
@@ -18,35 +21,35 @@
   ],
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.mjs",
-      "require": "./dist/index.cjs"
+      "import": { "types": "./dist/index.d.ts", "default": "./dist/index.mjs" },
+      "require": { "types": "./dist/index.d.cts", "default": "./dist/index.cjs" }
     },
     "./react": {
-      "types": "./dist/react/index.d.ts",
-      "import": "./dist/react/index.mjs",
-      "require": "./dist/react/index.cjs"
+      "import": { "types": "./dist/react/index.d.ts", "default": "./dist/react/index.mjs" },
+      "require": { "types": "./dist/react/index.d.cts", "default": "./dist/react/index.cjs" }
     },
     "./vue": {
-      "types": "./dist/vue/index.d.ts",
-      "import": "./dist/vue/index.mjs",
-      "require": "./dist/vue/index.cjs"
+      "import": { "types": "./dist/vue/index.d.ts", "default": "./dist/vue/index.mjs" },
+      "require": { "types": "./dist/vue/index.d.cts", "default": "./dist/vue/index.cjs" }
     },
     "./svelte": {
-      "types": "./dist/svelte/index.d.ts",
-      "import": "./dist/svelte/index.mjs",
-      "require": "./dist/svelte/index.cjs"
+      "import": { "types": "./dist/svelte/index.d.ts", "default": "./dist/svelte/index.mjs" },
+      "require": { "types": "./dist/svelte/index.d.cts", "default": "./dist/svelte/index.cjs" }
     }
   },
   "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
-  "files": ["dist", "README.md", "README.ko.md", "LICENSE"],
+  "files": ["dist", "README.md", "README.ko.md", "LICENSE", "CHANGELOG.md"],
   "scripts": {
     "build": "tsup",
     "typecheck": "tsc --noEmit",
     "test": "vitest",
     "test:run": "vitest run",
+    "check": "pnpm typecheck && pnpm test:run && pnpm build",
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "vitepress build docs",
+    "docs:preview": "vitepress preview docs",
     "clean": "rm -rf dist"
   },
   "peerDependencies": {
@@ -63,6 +66,7 @@
     "typescript": "^5.7.0",
     "tsup": "^8.3.0",
     "vitest": "^3.0.0",
+    "vitepress": "^1.6.4",
     "jsdom": "^26.0.0",
     "@testing-library/react": "^16.2.0",
     "react": "^19.0.0",
@@ -75,6 +79,13 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/BlueHeartsWorkShop/typed-topic-socket.git"
+    "url": "git+https://github.com/BlueHeartsWorkShop/typed-topic-socket.git"
+  },
+  "homepage": "https://blueheartsworkshop.github.io/typed-topic-socket/",
+  "bugs": {
+    "url": "https://github.com/BlueHeartsWorkShop/typed-topic-socket/issues"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

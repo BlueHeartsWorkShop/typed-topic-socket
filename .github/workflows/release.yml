@@ -1,0 +1,103 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.event_name == 'push' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: npm
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      # No registry-url and no npm token: publishing authenticates through OIDC.
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm install -g npm@latest
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm docs:build
+
+      - name: Smoke test ESM and CommonJS exports
+        run: |
+          cat > "$RUNNER_TEMP/expected.json" <<'JSON'
+          {
+            "typed-topic-socket": ["createTopicSocket", "defaultJsonProtocolAdapter", "TopicSocketError"],
+            "typed-topic-socket/react": ["useTopicSocket", "useSocketStatus", "useTopic"],
+            "typed-topic-socket/vue": ["useTopicSocket", "useSocketStatus", "useTopic"],
+            "typed-topic-socket/svelte": ["createStatusStore", "createTopicStore"]
+          }
+          JSON
+          # Run from the package root so the package name resolves to itself.
+          node --input-type=module <<'JS'
+          import { readFileSync } from 'node:fs'
+          import { createRequire } from 'node:module'
+          const require = createRequire(`${process.cwd()}/package.json`)
+          const expected = JSON.parse(readFileSync(`${process.env.RUNNER_TEMP}/expected.json`, 'utf8'))
+          for (const [entry, names] of Object.entries(expected)) {
+            for (const [format, module] of [['esm', await import(entry)], ['cjs', require(entry)]]) {
+              for (const name of names) {
+                if (typeof module[name] !== 'function') throw new Error(`${format} ${entry}: missing ${name}`)
+              }
+              console.log(`ok ${format} ${entry}`)
+            }
+          }
+          JS
+
+      - name: Validate release tag
+        id: tag
+        run: |
+          version=$(node -p "require('./package.json').version")
+          tag="v$version"
+          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF_NAME" != "$tag" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $version"
+            exit 1
+          fi
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            if [ "$(git rev-list -n 1 "$tag")" != "$GITHUB_SHA" ]; then
+              echo "::error::Tag $tag already points at another commit"
+              exit 1
+            fi
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Publish to npm
+        env:
+          VERSION: ${{ steps.tag.outputs.version }}
+        run: |
+          if npm view "typed-topic-socket@$VERSION" version 2>/dev/null | grep -qx "$VERSION"; then
+            echo "typed-topic-socket@$VERSION is already published; skipping"
+          else
+            npm publish --provenance --access public
+          fi
+
+      - name: Create git tag and GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          if ! git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            git tag "$TAG" "$GITHUB_SHA"
+            git push origin "refs/tags/$TAG"
+          fi
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --verify-tag --title "$TAG" --generate-notes
+          fi

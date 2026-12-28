@@ -1,10 +1,24 @@
 # typed-topic-socket
 
+[![CI](https://github.com/BlueHeartsWorkShop/typed-topic-socket/actions/workflows/ci.yml/badge.svg)](https://github.com/BlueHeartsWorkShop/typed-topic-socket/actions/workflows/ci.yml)
+[![Docs](https://github.com/BlueHeartsWorkShop/typed-topic-socket/actions/workflows/docs.yml/badge.svg)](https://blueheartsworkshop.github.io/typed-topic-socket/)
+[![npm version](https://img.shields.io/npm/v/typed-topic-socket.svg)](https://www.npmjs.com/package/typed-topic-socket)
+[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+[![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](./package.json)
+
+**English** · [한국어](./README.ko.md) · [Documentation](https://blueheartsworkshop.github.io/typed-topic-socket/)
+
 A typed WebSocket client for multiplexing topics over one connection. The core has no runtime dependencies. React, Vue 3, and Svelte integrations are available through package subpaths.
+
+## Install
 
 ```sh
 pnpm add typed-topic-socket
 ```
+
+The type declarations require TypeScript 5.4 or later. The client uses the global `WebSocket`; in a runtime without one (such as Node.js 20), pass `createWebSocket`.
+
+## Quick start
 
 ```ts
 import { createTopicSocket } from 'typed-topic-socket'
@@ -29,18 +43,26 @@ socket.disconnect()
 
 `send(topic, event, payload)` sends an event without expecting a reply. `request(topic, event, payload, options?)` returns a promise with an `unknown` reply payload. Validate it before use. Requests start their timeout when called and default to 10 seconds. Both `subscribe` and `request` accept an `AbortSignal` through their options.
 
-The first subscriber joins its topic and the last one leaves it. At each open, active topics are joined before the outbound FIFO queue is flushed. The queue holds up to 100 frames by default and drops the oldest on overflow. A dropped request rejects with `DISCONNECTED`. Requests already sent when a connection closes also reject with `DISCONNECTED`. Unsent requests can survive automatic reconnect, subject to their timeouts and cancellation. Explicit `disconnect()` clears the queue and rejects every pending request. Calling `connect()` again rejoins any topics that still have subscribers.
+## Behavior
+
+The first subscriber joins its topic and the last one leaves it. At each open, active topics are joined before the outbound FIFO queue is flushed. The queue holds up to 100 frames by default and drops the oldest on overflow. A dropped request rejects with `DISCONNECTED`. Requests already sent when a connection closes also reject with `DISCONNECTED`. Unsent requests can survive automatic reconnect, subject to their timeouts and cancellation.
+
+Explicit `disconnect()` clears the queue and rejects every pending request. While the status is `closed`, `send` throws and `request` rejects with `DISCONNECTED`. Calling `connect()` again rejoins any topics that still have subscribers.
 
 Use `getStatus()` for the current status and `onStatusChange(listener)` for future changes. `getActiveTopics()`, `getSubscriberCount(topic)`, and `getQueueSize()` expose the current subscription and queue counts.
 
+## Options
+
 | Option | Default |
 | --- | --- |
+| `url` | Required |
 | `maxQueueSize` | `100` |
 | `requestTimeoutMs` | `10000` |
 | `reconnect` | Full jitter with a 500 ms initial ceiling and a 30 s cap. An `online` event can bypass the current delay. |
 | `heartbeat` | Ping every 25 s with a 10 s pong timeout. |
 | `protocol` | `defaultJsonProtocolAdapter` |
 | `createWebSocket` | The global `WebSocket` constructor |
+| `onProtocolError` | None |
 
 Set `reconnect` or `heartbeat` to `false` to disable it. Supply `reconnect.initialDelayMs` and `reconnect.maxDelayMs`, or `heartbeat.intervalMs` and `heartbeat.timeoutMs`, to customize timings. Reconnect attempts are unlimited by default; `reconnect.maxAttempts` caps consecutive failures, after which the status becomes `closed`, the queue is cleared, and pending requests reject with `DISCONNECTED`. A successful open resets the count.
 
@@ -63,4 +85,11 @@ The server should echo the request's string `ref` in its reply and respond to `p
 
 For React and Vue, pass a nullish topic or `enabled: false` to skip the subscription.
 
-[한국어](./README.ko.md) · [MIT License](./LICENSE)
+## Documentation
+
+- [Guide](https://blueheartsworkshop.github.io/typed-topic-socket/guide)
+- [Frameworks](https://blueheartsworkshop.github.io/typed-topic-socket/frameworks)
+- [Protocol](https://blueheartsworkshop.github.io/typed-topic-socket/protocol)
+- [API reference](https://blueheartsworkshop.github.io/typed-topic-socket/api)
+
+[Changelog](./CHANGELOG.md) · [Contributing](./CONTRIBUTING.md) · [Security](./SECURITY.md) · [MIT License](./LICENSE)
