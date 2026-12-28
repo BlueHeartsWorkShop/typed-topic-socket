@@ -3,10 +3,10 @@
 [![CI](https://github.com/BlueHeartsWorkShop/typed-topic-socket/actions/workflows/ci.yml/badge.svg)](https://github.com/BlueHeartsWorkShop/typed-topic-socket/actions/workflows/ci.yml)
 [![Docs](https://github.com/BlueHeartsWorkShop/typed-topic-socket/actions/workflows/docs.yml/badge.svg)](https://blueheartsworkshop.github.io/typed-topic-socket/)
 [![npm version](https://img.shields.io/npm/v/typed-topic-socket.svg)](https://www.npmjs.com/package/typed-topic-socket)
-[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
-[![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](./package.json)
+[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/BlueHeartsWorkShop/typed-topic-socket/blob/main/LICENSE)
+[![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](https://www.npmjs.com/package/typed-topic-socket?activeTab=dependencies)
 
-**English** · [한국어](./README.ko.md) · [Documentation](https://blueheartsworkshop.github.io/typed-topic-socket/)
+**English** · [한국어](https://github.com/BlueHeartsWorkShop/typed-topic-socket/blob/main/README.ko.md) · [Documentation](https://blueheartsworkshop.github.io/typed-topic-socket/)
 
 A typed WebSocket client for multiplexing topics over one connection. The core has no runtime dependencies. React, Vue 3, and Svelte integrations are available through package subpaths.
 
@@ -92,4 +92,4 @@ For React and Vue, pass a nullish topic or `enabled: false` to skip the subscrip
 - [Protocol](https://blueheartsworkshop.github.io/typed-topic-socket/protocol)
 - [API reference](https://blueheartsworkshop.github.io/typed-topic-socket/api)
 
-[Changelog](./CHANGELOG.md) · [Contributing](./CONTRIBUTING.md) · [Security](./SECURITY.md) · [MIT License](./LICENSE)
+[Changelog](https://github.com/BlueHeartsWorkShop/typed-topic-socket/blob/main/CHANGELOG.md) · [Contributing](https://github.com/BlueHeartsWorkShop/typed-topic-socket/blob/main/CONTRIBUTING.md) · [Security](https://github.com/BlueHeartsWorkShop/typed-topic-socket/blob/main/SECURITY.md) · [MIT License](https://github.com/BlueHeartsWorkShop/typed-topic-socket/blob/main/LICENSE)

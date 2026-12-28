@@ -3,10 +3,10 @@
 [![CI](https://github.com/BlueHeartsWorkShop/typed-topic-socket/actions/workflows/ci.yml/badge.svg)](https://github.com/BlueHeartsWorkShop/typed-topic-socket/actions/workflows/ci.yml)
 [![Docs](https://github.com/BlueHeartsWorkShop/typed-topic-socket/actions/workflows/docs.yml/badge.svg)](https://blueheartsworkshop.github.io/typed-topic-socket/ko/)
 [![npm version](https://img.shields.io/npm/v/typed-topic-socket.svg)](https://www.npmjs.com/package/typed-topic-socket)
-[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
-[![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](./package.json)
+[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/BlueHeartsWorkShop/typed-topic-socket/blob/main/LICENSE)
+[![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](https://www.npmjs.com/package/typed-topic-socket?activeTab=dependencies)
 
-[English](./README.md) · **한국어** · [문서](https://blueheartsworkshop.github.io/typed-topic-socket/ko/)
+[English](https://github.com/BlueHeartsWorkShop/typed-topic-socket/blob/main/README.md) · **한국어** · [문서](https://blueheartsworkshop.github.io/typed-topic-socket/ko/)
 
 WebSocket 연결 하나에서 여러 토픽을 구독하는 TypeScript 클라이언트입니다. 코어의 런타임 의존성은 없으며 React, Vue 3, Svelte 어댑터를 별도 경로에서 가져올 수 있습니다.
 
@@ -92,4 +92,4 @@ React와 Vue의 `useTopic`에서 토픽을 `null`이나 `undefined`로 전달하
 - [프로토콜](https://blueheartsworkshop.github.io/typed-topic-socket/ko/protocol)
 - [API 레퍼런스](https://blueheartsworkshop.github.io/typed-topic-socket/ko/api)
 
-[변경 이력](./CHANGELOG.ko.md) · [기여 안내](./CONTRIBUTING.md) · [보안 정책](./SECURITY.md) · [MIT 라이선스](./LICENSE)
+[변경 이력](https://github.com/BlueHeartsWorkShop/typed-topic-socket/blob/main/CHANGELOG.ko.md) · [기여 안내](https://github.com/BlueHeartsWorkShop/typed-topic-socket/blob/main/CONTRIBUTING.md) · [보안 정책](https://github.com/BlueHeartsWorkShop/typed-topic-socket/blob/main/SECURITY.md) · [MIT 라이선스](https://github.com/BlueHeartsWorkShop/typed-topic-socket/blob/main/LICENSE)
