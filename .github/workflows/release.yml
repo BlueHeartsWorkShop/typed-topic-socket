@@ -54,7 +54,10 @@ jobs:
           for (const [entry, names] of Object.entries(expected)) {
             for (const [format, module] of [['esm', await import(entry)], ['cjs', require(entry)]]) {
               for (const name of names) {
-                if (typeof module[name] !== 'function') throw new Error(`${format} ${entry}: missing ${name}`)
+                const kind = typeof module[name]
+                if (kind !== 'function' && (name !== 'defaultJsonProtocolAdapter' || kind !== 'object' || module[name] === null)) {
+                  throw new Error(`${format} ${entry}: missing ${name} (got ${kind})`)
+                }
               }
               console.log(`ok ${format} ${entry}`)
             }
