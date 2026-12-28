@@ -52,6 +52,7 @@ export function useTopic<TIncoming extends object, TOutgoing extends object>(
   handlers: TopicHandlers<NoInfer<TIncoming>>,
   { enabled = true }: { enabled?: MaybeRefOrGetter<boolean> } = {},
 ): void {
+  if (typeof window === 'undefined') return
   const stop = watch(
     [() => toValue(topic), () => toValue(enabled)],
     ([name, active], _previous, onCleanup) => {
@@ -59,5 +60,5 @@ export function useTopic<TIncoming extends object, TOutgoing extends object>(
     },
     { immediate: true, flush: 'sync' },
   )
-  onScopeDispose(stop)
+  if (getCurrentScope()) onScopeDispose(stop)
 }

@@ -86,4 +86,30 @@ describe('vue composables', () => {
     expect(socket.getActiveTopics()).toEqual([])
     scope.stop()
   })
+
+  it('does not subscribe during SSR when window is undefined', () => {
+    const { socket } = openSocket()
+    const originalWindow = globalThis.window
+    vi.stubGlobal('window', undefined)
+    try {
+      const scope = effectScope()
+      scope.run(() => useTopic(socket, 'doc:ssr', { price: vi.fn() }))
+      expect(socket.getActiveTopics()).toEqual([])
+      scope.stop()
+    } finally {
+      vi.stubGlobal('window', originalWindow)
+    }
+  })
+
+  it('does not warn when called outside an effect scope', () => {
+    const { socket } = openSocket()
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      useTopic(socket, 'doc:unscoped', { price: vi.fn() })
+      expect(socket.getActiveTopics()).toEqual(['doc:unscoped'])
+      expect(warn).not.toHaveBeenCalled()
+    } finally {
+      warn.mockRestore()
+    }
+  })
 })

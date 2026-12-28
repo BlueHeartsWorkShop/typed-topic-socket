@@ -4,9 +4,17 @@
 
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따르며, 버전은 [유의적 버전](https://semver.org/lang/ko/spec/v2.0.0.html)을 사용합니다.
 
-[English](./CHANGELOG.md)
+[English](https://github.com/BlueHeartsWorkShop/typed-topic-socket/blob/main/CHANGELOG.md)
 
 ## [Unreleased]
+
+## [0.1.3] - 2026-12-28
+
+### Fixed
+
+- Vue `useTopic`에 SSR 가드(`typeof window === 'undefined'`)를 추가해 서버 렌더링 시 공유 소켓에 구독자가 누수되지 않도록 수정하고, `getCurrentScope()`로 `onScopeDispose(stop)`을 보호해 활성 effect scope 외부에서 경고가 발생하지 않도록 했습니다.
+- `test/vue.test.ts`에 SSR 미구독 및 비스코프 경고 없음 회귀 테스트를 추가했습니다.
+- npmjs.com 렌더링을 위해 `CHANGELOG.ko.md`의 언어 전환 링크를 절대 GitHub URL로 변경했습니다.
 
 ## [0.1.2] - 2026-12-28
 

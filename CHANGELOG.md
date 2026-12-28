@@ -4,9 +4,17 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-[한국어](./CHANGELOG.ko.md)
+[한국어](https://github.com/BlueHeartsWorkShop/typed-topic-socket/blob/main/CHANGELOG.ko.md)
 
 ## [Unreleased]
+
+## [0.1.3] - 2026-12-28
+
+### Fixed
+
+- Guarded Vue `useTopic` against SSR (`typeof window === 'undefined'`) so server renders never leak subscribers into a shared socket, and guarded `onScopeDispose(stop)` with `getCurrentScope()` to prevent Vue warnings outside an active effect scope.
+- Added regression tests in `test/vue.test.ts` for SSR no-subscribe and unscoped no-warn behavior.
+- Converted language-switch link in `CHANGELOG.md` to an absolute GitHub URL for npmjs.com rendering.
 
 ## [0.1.2] - 2026-12-28
 
