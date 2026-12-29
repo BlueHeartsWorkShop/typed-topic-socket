@@ -155,3 +155,38 @@ try {
 The timeout starts when `request` is called, so time spent in the queue counts. A request that was already sent rejects if the connection closes; it is not sent again. A queued request survives automatic reconnect until it times out or is aborted.
 
 A request does not subscribe to its topic. See [Protocol](./protocol.md) for the server's side.
+
+### CLI
+
+The package includes a CLI for common spec-related tasks, accessible via `typed-topic-socket`:
+
+- `typed-topic-socket validate <spec-file>` — Validates a YAML spec file and exits with code 0 if valid, or exits with code 1 and prints validation errors if invalid.
+- `typed-topic-socket generate <spec-file>` — Reads a YAML spec file and prints generated TypeScript types to stdout, which can be redirected to a `.d.ts` file.
+
+Usage:
+
+```bash
+# Validate a spec
+typed-topic-socket validate spec.yaml
+
+# Generate types from a spec
+typed-topic-socket generate spec.yaml > types.ts
+```
+
+### JSON Schema
+
+The JSON Schema at [`schema/topic-socket.schema.json`](../../schema/topic-socket.schema.json) provides first-class schema validation for topic socket specs, drafted against [JSON Schema Draft 2020-12](https://json-schema.org/specification/json-schema-validation/2020-12/). It can be used with [Ajv](https://ajv.js.org/), [jsome](https://github.com/brimdata/jsome), or any JSON Schema validator to validate spec YAML files or generated types.
+
+### Codegen Usage
+
+Run `generateTopicSocketTypes` with a validated `TopicSocketSpec` to generate TypeScript types for event maps, request maps, and payload types. The generated types include `TopicName`, `TopicEventMap`, `TopicRequestMap`, `TopicEventPayload`, `TopicResponsePayload`, and helper functions (`subscribeTopic`, `sendTopic`, `requestTopic`). This is especially useful when using the YAML declarative spec workflow — parse the YAML, validate it, then generate types to use with typed framework adapters.
+
+Example:
+
+```ts
+import { parseTopicSocketYaml, validateTopicSocketSpec, generateTopicSocketTypes } from 'typed-topic-socket'
+
+const yaml = await Bun.read('spec.yaml')
+const spec = validateTopicSocketSpec(parseTopicSocketYaml(yaml))
+const types = generateTopicSocketTypes(spec)
+```

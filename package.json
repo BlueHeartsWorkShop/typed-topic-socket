@@ -1,6 +1,6 @@
 {
   "name": "typed-topic-socket",
-  "version": "0.1.4",
+  "version": "0.2.0",
   "description": "Zero-dependency, framework-agnostic, ref-counted typed WebSocket topic client for TypeScript, React, Vue 3, and Svelte.",
   "license": "MIT",
   "type": "module",
@@ -35,12 +35,19 @@
     "./svelte": {
       "import": { "types": "./dist/svelte/index.d.ts", "default": "./dist/svelte/index.mjs" },
       "require": { "types": "./dist/svelte/index.d.cts", "default": "./dist/svelte/index.cjs" }
+    },
+    "./spec": {
+      "import": { "types": "./dist/spec/index.d.ts", "default": "./dist/spec/index.mjs" },
+      "require": { "types": "./dist/spec/index.d.cts", "default": "./dist/spec/index.cjs" }
     }
   },
   "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
-  "files": ["dist", "README.md", "README.ko.md", "CHANGELOG.md", "CHANGELOG.ko.md", "LICENSE"],
+  "bin": {
+    "typed-topic-socket": "./dist/cli.mjs"
+  },
+  "files": ["dist", "schema", "README.md", "README.ko.md", "CHANGELOG.md", "CHANGELOG.ko.md", "LICENSE"],
   "scripts": {
     "build": "tsup",
     "typecheck": "tsc --noEmit",

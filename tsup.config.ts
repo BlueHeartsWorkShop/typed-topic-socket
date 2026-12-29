@@ -6,6 +6,8 @@ export default defineConfig({
     'react/index': 'src/react/index.ts',
     'vue/index': 'src/vue/index.ts',
     'svelte/index': 'src/svelte/index.ts',
+    'spec/index': 'src/spec/index.ts',
+    cli: 'src/cli.ts',
   },
   format: ['esm', 'cjs'],
   splitting: true,

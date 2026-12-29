@@ -8,6 +8,23 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-29
+
+### 추가
+
+- YAML-first 선언적 spec (`src/spec/`)로 소켓 토픽, 재연결, heartbeat, 요청/응답 스키마를 단일 YAML 문서에서 정의
+- 종속성 없는 YAML 부분 파서 (`parseTopicSocketYaml`) 스펙 객체를 검증하고 정규화하며 런타임 의존성 없이 작동
+- 엄격한 검증기 (`validateTopicSocketSpec`) 토픽 스펙 포괄적인 검사를 통해 미 알려진 키, 타입 검증, 구조적 제약 조건을 시행
+- 런타임 빌더 (`createTopicSocketFromSpec`) 검증된 spec 객체로부터 `TopicSocket` 인스턴스를 생성하여 선언적 스펙과 런타이 연결 다리
+- TypeScript 코드젠 (`generateTopicSocketTypes`) 조건부 payload/response 타입으로 `TS2536` 수정, `TopicName`, `TopicEventMap`, `TopicRequestMap`, `TopicEventPayload`, `TopicResponsePayload` 타입 및 도우미 함수(`subscribeTopic`, `sendTopic`, `requestTopic`) 생성
+- CLI (`typed-topic-socket validate|generate`) YAML 스펙 검증 및 스펙으로부터 TypeScript 타입 생성용
+- JSON Schema Draft 2020-12 (`schema/topic-socket.schema.json`) 토픽 스펙에 대한-first-class 스키마 검증 제공
+- `./spec` 패키지 export `parseTopicSocketYaml`, `validateTopicSocketSpec`, `createTopicSocketFromSpec`, 및 `generateTopicSocketTypes` 제공
+
+### Changed
+
+- `[Unreleased]` 비교 참조 링크를 `v0.1.4...HEAD`에서 절대 GitHub URL로 업데이트
+
 ## [0.1.4] - 2026-12-28
 
 ### Fixed
@@ -80,7 +97,8 @@
 - React, Vue 3, Svelte 4/5용 어댑터(패키지 하위 경로).
 - 타입 선언을 포함한 ESM·CommonJS 빌드, 런타임 의존성 없음.
 
-[Unreleased]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/compare/v0.1.4...HEAD
+[Unreleased]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/compare/v0.1.4...v0.2.0
 [0.1.4]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/compare/v0.1.1...v0.1.2

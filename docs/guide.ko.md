@@ -155,3 +155,38 @@ try {
 타임아웃은 `request` 호출 시점부터 계산하므로 큐에서 기다린 시간도 포함됩니다. 이미 전송한 요청은 연결이 닫히면 거부되며 다시 보내지 않습니다. 큐에 있는 요청은 타임아웃이나 취소 전까지 자동 재연결 후에도 유지됩니다.
 
 요청은 해당 토픽을 구독하지 않습니다. 서버 쪽 규약은 [프로토콜](./protocol.ko.md)을 참고하세요.
+
+### CLI
+
+패키지에는 `typed-topic-socket`을 통해 접근할 수 있는 일반적인 spec 관련 작업을 위한 CLI가 포함되어 있습니다:
+
+- `typed-topic-socket validate <spec-file>` — YAML 스펙 파일을 검증하고, 유효하면 코드 0으로 종료하거나, 유효하지 않으면 코드 1로 종료하고 검증 오류를 출력합니다.
+- `typed-topic-socket generate <spec-file>` — YAML 스펙 파일을 읽고 생성된 TypeScript 타입을 stdout에 출력하며, 이를 `.d.ts` 파일로 리디렉션할 수 있습니다.
+
+사용 방법:
+
+```bash
+# 스펙 검증
+typed-topic-socket validate spec.yaml
+
+# 스펙으로부터 타입 생성
+typed-topic-socket generate spec.yaml > types.ts
+```
+
+### JSON Schema
+
+ [`schema/topic-socket.schema.json`](../../schema/topic-socket.schema.json)에 있는 JSON 스펙은 JSON Schema Draft 2020-12을 기준으로 토픽 스펙에 대한-first-class 스키마 검증을 제공합니다. [Ajv](https://ajv.js.org/), [jsome](https://github.com/brimdata/jsome) 또는 어떤 JSON Schema 검증기와도 사용하여 스펙 YAML 파일을 검증하거나 생성된 타입을 검증하는 데 사용할 수 있습니다.
+
+### 코드젠 사용
+
+검증된 `TopicSocketSpec`와 함께 `generateTopicSocketTypes`를 실행하여 이벤트 맵, 요청 맵, payload 타입을 위한 TypeScript 타입을 생성합니다. 생성된 타입에는 `TopicName`, `TopicEventMap`, `TopicRequestMap`, `TopicEventPayload`, `TopicResponsePayload`, 그리고 도우미 함수(`subscribeTopic`, `sendTopic`, `requestTopic`)가 포함됩니다. YAML 선언적 spec 워크플로우를 사용할 때 특히 유용합니다 — YAML을 파싱하고, 검증한 다음, 타입이 있는 프레임워크 어댑터와 사용하기 위해 타입을 생성합니다.
+
+예시:
+
+```ts
+import { parseTopicSocketYaml, validateTopicSocketSpec, generateTopicSocketTypes } from 'typed-topic-socket'
+
+const yaml = await Bun.read('spec.yaml')
+const spec = validateTopicSocketSpec(parseTopicSocketYaml(yaml))
+const types = generateTopicSocketTypes(spec)
+```

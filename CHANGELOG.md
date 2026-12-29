@@ -8,6 +8,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-29
+
+### Added
+
+- YAML-first declarative spec (`src/spec/`) for defining socket topics, reconnect, heartbeat, and request/response schemas in a single YAML document
+- Zero-dependency YAML subset parser (`parseTopicSocketYaml`) that validates and normalizes spec objects without external runtime dependencies
+- Strict validator (`validateTopicSocketSpec`) that enforces the topic socket specification with comprehensive checks for unknown keys, type validation, and structural constraints
+- Runtime builder (`createTopicSocketFromSpec`) that constructs a `TopicSocket` instance from a validated spec object, bridging the gap between declarative specs and runtime connections
+- TypeScript codegen (`generateTopicSocketTypes`) with conditional payload/response types fixing `TS2536`, generating `TopicName`, `TopicEventMap`, `TopicRequestMap`, `TopicEventPayload`, `TopicResponsePayload` types, and helper functions (`subscribeTopic`, `sendTopic`, `requestTopic`)
+- CLI (`typed-topic-socket validate|generate`) for validating YAML specs and generating TypeScript types from specs
+- JSON Schema Draft 2020-12 (`schema/topic-socket.schema.json`) providing first-class schema validation for topic socket specs
+- `./spec` package export providing `parseTopicSocketYaml`, `validateTopicSocketSpec`, `createTopicSocketFromSpec`, and `generateTopicSocketTypes`
+
+### Changed
+
+- Updated `[Unreleased]` compare reference link to use `v0.1.4...HEAD` with absolute GitHub URL
+
 ## [0.1.4] - 2026-12-28
 
 ### Fixed
@@ -80,7 +97,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Adapters for React, Vue 3, and Svelte 4/5 as package subpaths.
 - ESM and CommonJS builds with type declarations and no runtime dependencies.
 
-[Unreleased]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/compare/v0.1.4...HEAD
+[Unreleased]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/compare/v0.1.4...v0.2.0
 [0.1.4]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/BlueHeartsWorkShop/typed-topic-socket/compare/v0.1.1...v0.1.2

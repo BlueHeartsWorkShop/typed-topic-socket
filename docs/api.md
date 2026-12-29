@@ -136,6 +136,57 @@ interface ProtocolAdapter {
 
 `defaultJsonProtocolAdapter` implements [the JSON protocol](./protocol.md).
 
+### YAML Declarative Spec API
+
+This package provides a YAML-first declarative specification for configuring a `TopicSocket`. The spec can be used to create a socket entirely from a YAML document without writing TypeScript options.
+
+- `parseTopicSocketYaml(yaml: string): TopicSocketSpec` — Parses a YAML string into a validated `TopicSocketSpec` object. Zero-dependency subset parser with no external runtime dependencies.
+- `validateTopicSocketSpec(input: unknown): TopicSocketSpec` — Strictly validates a spec object against the topic socket specification. Enforces top-level keys (`version`, `url`, `reconnect`, `heartbeat`, `maxQueueSize`, `requestTimeoutMs`, `topics`), unknown key rejection, type validation for numbers/strings/enums/objects/arrays, and structural constraints (e.g., `topics` must be a non-empty object).
+- `createTopicSocketFromSpec(spec: TopicSocketSpec | unknown, overrides?: TopicSocketSpecBindings): TopicSocket` — Constructs a `TopicSocket` instance from a validated spec object. Provides the bridge between declarative specs and runtime connections.
+- `generateTopicSocketTypes(spec: TopicSocketSpec): string` — Generates TypeScript types from a spec: `TopicName` union, `TopicEventMap`, `TopicRequestMap`, `TopicEventPayload`, `TopicResponsePayload`, and helper functions (`subscribeTopic`, `sendTopic`, `requestTopic`). Fixes `TS2536` conditional type errors for payload and response types.
+
+### CLI
+
+The package includes a CLI for common spec-related tasks:
+
+- `typed-topic-socket validate <spec-file>` — Validates a YAML spec file and exits with code 0 if valid, or exits with code 1 and prints validation errors if invalid.
+- `typed-topic-socket generate <spec-file>` — Reads a YAML spec file and prints generated TypeScript types to stdout, which can be redirected to a `.d.ts` file.
+
+Usage:
+
+```bash
+# Validate a spec
+typed-topic-socket validate spec.yaml
+
+# Generate types from a spec
+typed-topic-socket generate spec.yaml > types.ts
+```
+
+### JSON Schema Draft 2020-12
+
+The JSON Schema at [`schema/topic-socket.schema.json`](../schema/topic-socket.schema.json) provides first-class schema validation for topic socket specs. It is drafted against [Draft 2020-12](https://json-schema.org/specification/json-schema-validation/2020-12/) and covers all supported specification keys including `version`, `url`, `reconnect`, `heartbeat`, `maxQueueSize`, `requestTimeoutMs`, `topics` (with nested `description`, `events`, and `requests`), field types (`string`, `number`, `boolean`, `unknown`, `null` and their optional variants), object/enum/array field definitions, and forbidden keys (`__proto__`, `constructor`, `prototype`). Can be used with [Ajv](https://ajv.js.org/), [jsome](https://github.com/brimdata/jsome), or any JSON Schema validator.
+
+### Codegen Usage
+
+Run `generateTopicSocketTypes` with a validated `TopicSocketSpec` to generate TypeScript types for event maps, request maps, and payload types. The generated types include:
+
+- `TopicName` — Union of all topic names
+- `TopicEventMap` — Event map with payload types per topic/event
+- `TopicRequestMap` — Request map with `request`/`response` field types per topic/request
+- `TopicEventPayload<Topic, Event>` — Payload type for a given topic/event
+- `TopicResponsePayload<Topic, Request>` — Response payload type for a given topic/request
+- Helper functions: `createTypedTopicSocket`, `subscribeTopic`, `sendTopic`, `requestTopic`
+
+Example:
+
+```ts
+import { generateTopicSocketTypes, parseTopicSocketYaml, validateTopicSocketSpec } from 'typed-topic-socket'
+
+const yaml = await Bun.read('spec.yaml')
+const spec = validateTopicSocketSpec(parseTopicSocketYaml(yaml))
+const types = generateTopicSocketTypes(spec)
+```
+
 ### Other types
 
 ```ts

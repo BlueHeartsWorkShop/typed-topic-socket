@@ -67,6 +67,41 @@ socket.disconnect()
 
 `reconnect` 또는 `heartbeat`를 `false`로 설정해 각 기능을 끌 수 있습니다. `reconnect.shouldReconnect(event)`를 전달하면 특정 close 이벤트(예: 인증 실패 코드)에서 재연결을 중단할 수 있습니다. 재연결 횟수는 기본적으로 제한이 없습니다. `reconnect.maxAttempts`를 지정하면 연속 실패가 그 횟수에 도달한 뒤 상태가 `closed`가 되고, 큐를 비우며 대기 요청은 `DISCONNECTED`로 거부됩니다. 백오프 횟수는 연결이 안정화 구간(`min(initialDelayMs, 1000)`ms)을 지나거나 `pong`을 수신한 뒤에 초기화됩니다.
 
+## YAML 스펙과 코드 생성
+
+YAML 파일에 토픽과 페이로드 타입을 선언합니다:
+
+```yaml
+version: 1
+url: wss://example.com/socket
+heartbeat: false
+topics:
+  ticker:btc:
+    events:
+      price:
+        type: object
+        properties:
+          value: number
+        required: [value]
+    requests:
+      snapshot:
+        request: { type: object, properties: { depth: number }, required: [depth] }
+        response: { type: array, items: number }
+```
+
+런타임 의존성이 없는 CLI로 검증하거나 타입 도우미를 생성합니다:
+
+```sh
+npx typed-topic-socket validate socket.yaml
+npx typed-topic-socket generate socket.yaml -o socket-types.ts
+```
+
+```ts
+import { createTopicSocketFromSpec, generateTopicSocketTypes, parseTopicSocketYaml } from 'typed-topic-socket/spec'
+```
+
+`parseTopicSocketYaml`은 의존성 없는 YAML 부분집합을 파싱하고, `validateTopicSocketSpec`은 알 수 없는 키, 음수·비유한 숫자, 프로토타입 오염 키를 거부하며, `createTopicSocketFromSpec(spec, overrides?)`은 스펙의 URL 또는 `overrides.url`로 클라이언트를 생성합니다. `generateTopicSocketTypes`는 `TopicName`, `TopicEventMap`, `TopicRequestMap`과 타입 도우미를 생성합니다. Draft 2020-12 JSON Schema는 `schema/topic-socket.schema.json`에 있습니다.
+
 ## JSON 프레임
 
 | `type` | 그 밖의 필드 |

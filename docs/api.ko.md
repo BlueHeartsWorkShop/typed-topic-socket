@@ -136,6 +136,57 @@ interface ProtocolAdapter {
 
 `defaultJsonProtocolAdapter`는 [JSON 프로토콜](./protocol.ko.md)을 구현합니다.
 
+### YAML 선언적 spec API
+
+이 패키지는 `TopicSocket`을 구성하기 위한 YAML-first 선언적 사양을 제공합니다. spec은 TypeScript 옵션을 작성하지 않고도 완전히 YAML 문서로부터 소켓을 생성하는 데 사용할 수 있습니다.
+
+- `parseTopicSocketYaml(yaml: string): TopicSocketSpec` — YAML 문자열을 검증된 `TopicSocketSpec` 객체로 파싱합니다. 외부 런타임 종속성이 없는 제로-디펜던시 파서입니다.
+- `validateTopicSocketSpec(input: unknown): TopicSocketSpec` — 스펙 객체를 토픽 스펙에 맞게 엄격히 검증합니다. 최상위 키(`version`, `url`, `reconnect`, `heartbeat`, `maxQueueSize`, `requestTimeoutMs`, `topics`)를 강제하고, 미 알려진 키를 거부하며, 숫자/문자열/열거/객체/배열에 대한 타입 검증을 수행하고, 구조적 제약 조건(예: `topics`는 비어있지 않은 객체여야 함)을 적용합니다.
+- `createTopicSocketFromSpec(spec: TopicSocketSpec | unknown, overrides?: TopicSocketSpecBindings): TopicSocket` — 검증된 spec 객체로부터 `TopicSocket` 인스턴스를 생성하여 선언적 스펙과 런타이 연결을 다리밟습니다.
+- `generateTopicSocketTypes(spec: TopicSocketSpec): string` — 스펙으로부터 TypeScript 타입을 생성합니다: `TopicName` 연합, `TopicEventMap`, `TopicRequestMap`, `TopicEventPayload`, `TopicResponsePayload`, 그리고 도우미 함수(`subscribeTopic`, `sendTopic`, `requestTopic`). `TS2536` 조건부 타입 오류를 수정합니다.
+
+### CLI
+
+패키지에는 일반적인 spec 관련 작업을 위한 CLI가 포함되어 있습니다:
+
+- `typed-topic-socket validate <spec-file>` — YAML 스펙 파일을 검증하고, 유효하면 코드 0으로 종료하거나, 유효하지 않으면 코드 1로 종료하고 검증 오류를 출력합니다.
+- `typed-topic-socket generate <spec-file>` — YAML 스펙 파일을 읽고 생성된 TypeScript 타입을 stdout에 출력하며, 이를 `.d.ts` 파일로 리디렉션할 수 있습니다.
+
+사용 방법:
+
+```bash
+# 스펙 검증
+typed-topic-socket validate spec.yaml
+
+# 스펙으로부터 타입 생성
+typed-topic-socket generate spec.yaml > types.ts
+```
+
+### JSON Schema Draft 2020-12
+
+ [`schema/topic-socket.schema.json`](../schema/topic-socket.schema.json)에 있는 JSON 스펙은 토픽 스펙에 대한-first-class 스키마 검증을 제공합니다. [Draft 2020-12](https://json-schema.org/specification/json-schema-validation/2020-12/)을 기준으로 하며, `version`, `url`, `reconnect`, `heartbeat`, `maxQueueSize`, `requestTimeoutMs`, `topics`(중요 `description`, `events`, `requests` 포함), 필드 타입(`string`, `number`, `boolean`, `unknown`, `null` 및 선택적 변형), 객체/열거/배열 필드 정의, 금지된 키(`__proto__`, `constructor`, `prototype`)를 모두 지원합니다. [Ajv](https://ajv.js.org/), [jsome](https://github.com/brimdata/jsome) 또는 어떤 JSON Schema 검증기와도 사용할 수 있습니다.
+
+### 코드젠 사용
+
+검증된 `TopicSocketSpec`와 함께 `generateTopicSocketTypes`를 실행하여 이벤트 맵, 요청 맵, payload 타입을 위한 TypeScript 타입을 생성합니다. 생성된 타입에는 다음과 같은 항목이 포함됩니다.
+
+- `TopicName` — 모든 topic 이름의 연합
+- `TopicEventMap` - 주제/이벤트별 payload 유형을 갖는 이벤트 맵
+- `TopicRequestMap` - 주제/요청별 `request`/`response` 필드 유형을 갖는 요청 맵
+- `TopicEventPayload<Topic, Event>` - 주제/이벤트에 대한 payload 유형
+- `TopicResponsePayload<Topic, Request>` - 주제/요청에 대한 응답 payload 유형
+- 도우미 함수: `createTypedTopicSocket`, `subscribeTopic`, `sendTopic`, `requestTopic`
+
+예시:
+
+```ts
+import { generateTopicSocketTypes, parseTopicSocketYaml, validateTopicSocketSpec } from 'typed-topic-socket'
+
+const yaml = await Bun.read('spec.yaml')
+const spec = validateTopicSocketSpec(parseTopicSocketYaml(yaml))
+const types = generateTopicSocketTypes(spec)
+```
+
 ### 그 밖의 타입
 
 ```ts

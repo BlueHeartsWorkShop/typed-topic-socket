@@ -67,6 +67,41 @@ Use `getStatus()` for the current status and `onStatusChange(listener)` for futu
 
 Set `reconnect` or `heartbeat` to `false` to disable it. Supply `reconnect.initialDelayMs` and `reconnect.maxDelayMs`, or `heartbeat.intervalMs` and `heartbeat.timeoutMs`, to customize timings. Pass `reconnect.shouldReconnect(event)` to stop reconnecting on specific close events (for example, auth rejection codes). Reconnect attempts are unlimited by default; `reconnect.maxAttempts` caps consecutive failures, after which the status becomes `closed`, the queue is cleared, and pending requests reject with `DISCONNECTED`. The backoff count resets after the connection stays open past the stability window (`min(initialDelayMs, 1000)` ms) or receives a `pong`.
 
+## YAML spec and codegen
+
+Describe topics and payloads in a YAML file:
+
+```yaml
+version: 1
+url: wss://example.com/socket
+heartbeat: false
+topics:
+  ticker:btc:
+    events:
+      price:
+        type: object
+        properties:
+          value: number
+        required: [value]
+    requests:
+      snapshot:
+        request: { type: object, properties: { depth: number }, required: [depth] }
+        response: { type: array, items: number }
+```
+
+Validate or generate typed helpers with the zero-dependency CLI:
+
+```sh
+npx typed-topic-socket validate socket.yaml
+npx typed-topic-socket generate socket.yaml -o socket-types.ts
+```
+
+```ts
+import { createTopicSocketFromSpec, generateTopicSocketTypes, parseTopicSocketYaml } from 'typed-topic-socket/spec'
+```
+
+`parseTopicSocketYaml` parses a zero-dependency YAML subset, `validateTopicSocketSpec` checks parsed objects (rejecting unknown keys, negative or non-finite numbers, and prototype-pollution keys), and `createTopicSocketFromSpec(spec, overrides?)` builds a client using the spec URL or `overrides.url`. `generateTopicSocketTypes` emits `TopicName`, `TopicEventMap`, `TopicRequestMap`, and typed helpers. A Draft 2020-12 JSON Schema lives at `schema/topic-socket.schema.json`.
+
 ## JSON frames
 
 | `type` | Other fields |

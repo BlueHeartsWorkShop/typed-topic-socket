@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://blueheartsworkshop.github.io/typed-topic-socket/topic-socket.schema.json",
+  "title": "TopicSocketSpec",
+  "description": "Declarative specification for a typed-topic-socket client.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["topics"],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "url": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reconnect": {
+      "oneOf": [
+        { "const": false },
+        { "$ref": "#/$defs/reconnect" }
+      ]
+    },
+    "heartbeat": {
+      "oneOf": [
+        { "const": false },
+        { "$ref": "#/$defs/heartbeat" }
+      ]
+    },
+    "maxQueueSize": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "requestTimeoutMs": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "topics": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/safeKey" },
+      "additionalProperties": { "$ref": "#/$defs/topic" }
+    }
+  },
+  "$defs": {
+    "safeKey": {
+      "not": {
+        "enum": ["__proto__", "constructor", "prototype"]
+      }
+    },
+    "reconnect": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "initialDelayMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxDelayMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxAttempts": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "heartbeat": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "intervalMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "timeoutMs": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "topic": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "events": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/safeKey" },
+          "additionalProperties": { "$ref": "#/$defs/fieldType" }
+        },
+        "requests": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/safeKey" },
+          "additionalProperties": { "$ref": "#/$defs/request" }
+        }
+      }
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request": { "$ref": "#/$defs/fieldType" },
+        "response": { "$ref": "#/$defs/fieldType" }
+      }
+    },
+    "fieldType": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "string",
+            "number",
+            "boolean",
+            "unknown",
+            "null",
+            "string?",
+            "number?",
+            "boolean?",
+            "unknown?",
+            "null?"
+          ]
+        },
+        { "$ref": "#/$defs/objectField" },
+        { "$ref": "#/$defs/arrayField" },
+        { "$ref": "#/$defs/enumField" }
+      ]
+    },
+    "objectField": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": { "const": "object" },
+        "properties": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/safeKey" },
+          "additionalProperties": { "$ref": "#/$defs/fieldType" }
+        },
+        "required": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "arrayField": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": { "const": "array" },
+        "items": { "$ref": "#/$defs/fieldType" }
+      }
+    },
+    "enumField": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "values"],
+      "properties": {
+        "type": { "const": "enum" },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": ["string", "number", "boolean"]
+          }
+        }
+      }
+    }
+  }
+}
