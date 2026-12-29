@@ -12,6 +12,9 @@ hero:
       text: 시작하기
       link: /ko/guide
     - theme: alt
+      text: YAML 스펙
+      link: /ko/yaml-spec
+    - theme: alt
       text: 비교
       link: /ko/comparison
     - theme: alt
@@ -22,6 +25,9 @@ hero:
       link: https://github.com/BlueHeartsWorkShop/typed-topic-socket
 
 features:
+  - title: 선언형 YAML 스펙
+    details: 토픽, 이벤트, 요청, 재연결, heartbeat를 YAML에 한 번 정의하고 추가 의존성 없이 검증·컴파일·TypeScript 코드 생성을 수행합니다.
+    link: /ko/yaml-spec
   - title: 타입 있는 이벤트
     details: 수신·송신 이벤트를 한 번 정의하면 핸들러와 payload 타입이 검사됩니다.
   - title: 참조 카운팅 토픽
@@ -35,3 +41,26 @@ features:
   - title: 교체 가능한 프로토콜
     details: 기본은 작은 JSON 프로토콜이며 ProtocolAdapter로 바꿀 수 있습니다.
 ---
+
+## 선언형 YAML 빠른 시작
+
+```yaml
+version: 1
+url: wss://example.com/socket
+topics:
+  ticker:
+    events:
+      price:
+        type: object
+        required: [symbol, value]
+        properties:
+          symbol: string
+          value: number
+```
+
+```sh
+npx typed-topic-socket validate ./topic-socket.yaml
+npx typed-topic-socket generate ./topic-socket.yaml -o ./src/socket.generated.ts
+```
+
+[YAML 스펙 가이드 보기](/ko/yaml-spec) · [프레임워크](/ko/frameworks)

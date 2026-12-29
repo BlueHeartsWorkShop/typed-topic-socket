@@ -103,3 +103,26 @@ useTopic(socket, () => props.channel, {
 - `createTopicStore(socket, topic, event, initialValue, reducer)`는 payload로 상태를 누적합니다.
 
 토픽 store는 첫 구독자가 생기면 토픽에 참여하고 마지막 구독자가 사라지면 해제합니다. 그 사이에도 마지막 값을 유지합니다. 토픽은 고정되므로 다른 토픽에는 새 store를 만드세요.
+
+## YAML 스펙과 함께 쓰기
+
+하나의 YAML 스펙을 런타임에서 컴파일하거나 CLI로 타입 헬퍼를 생성해 React, Vue 3, Svelte에서 공통으로 사용할 수 있습니다.
+
+```sh
+npx typed-topic-socket generate ./topic-socket.yaml -o ./src/socket.generated.ts
+```
+
+```ts
+import { createTopicSocketFromSpec, parseTopicSocketYaml } from 'typed-topic-socket/spec'
+import { subscribeTopic } from './socket.generated'
+
+const spec = parseTopicSocketYaml(yamlSource)
+const socket = createTopicSocketFromSpec(spec)
+
+// `socket`을 React context, Vue provide/inject, Svelte store에 전달합니다.
+const unsubscribe = subscribeTopic(socket, 'ticker', {
+  price: ({ value }) => console.log(value),
+})
+```
+
+전체 스키마와 CLI 레퍼런스는 [YAML 스펙 가이드](./yaml-spec.ko.md)를 참고하세요.

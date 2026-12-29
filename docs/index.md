@@ -12,6 +12,9 @@ hero:
       text: Get started
       link: /guide
     - theme: alt
+      text: YAML Spec
+      link: /yaml-spec
+    - theme: alt
       text: Comparison
       link: /comparison
     - theme: alt
@@ -22,6 +25,9 @@ hero:
       link: https://github.com/BlueHeartsWorkShop/typed-topic-socket
 
 features:
+  - title: Declarative YAML Spec
+    details: Define topics, events, requests, reconnect, and heartbeat once in YAML, then validate, compile, or generate TypeScript helpers with zero extra dependencies.
+    link: /yaml-spec
   - title: Typed events
     details: Describe incoming and outgoing events once and get checked handlers and payloads.
   - title: Ref-counted topics
@@ -35,3 +41,26 @@ features:
   - title: Pluggable protocol
     details: A small JSON protocol by default. Replace it with your own ProtocolAdapter.
 ---
+
+## Declarative YAML quick start
+
+```yaml
+version: 1
+url: wss://example.com/socket
+topics:
+  ticker:
+    events:
+      price:
+        type: object
+        required: [symbol, value]
+        properties:
+          symbol: string
+          value: number
+```
+
+```sh
+npx typed-topic-socket validate ./topic-socket.yaml
+npx typed-topic-socket generate ./topic-socket.yaml -o ./src/socket.generated.ts
+```
+
+[Read the YAML Spec guide](./yaml-spec.md) · [Frameworks](./frameworks.md)

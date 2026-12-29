@@ -103,3 +103,26 @@ The adapter returns objects that follow the Svelte store contract. Create the so
 - `createTopicStore(socket, topic, event, initialValue, reducer)` accumulates state from payloads.
 
 A topic store joins its topic when the first reader subscribes and releases it after the last one leaves. It keeps its last value in between. The topic is fixed; create a new store for a different topic.
+
+## Using a YAML spec
+
+You can share a single YAML spec across React, Vue 3, and Svelte by either compiling at runtime or generating typed helpers with the CLI:
+
+```sh
+npx typed-topic-socket generate ./topic-socket.yaml -o ./src/socket.generated.ts
+```
+
+```ts
+import { createTopicSocketFromSpec, parseTopicSocketYaml } from 'typed-topic-socket/spec'
+import { subscribeTopic } from './socket.generated'
+
+const spec = parseTopicSocketYaml(yamlSource)
+const socket = createTopicSocketFromSpec(spec)
+
+// Pass `socket` to React context, Vue provide/inject, or Svelte stores:
+const unsubscribe = subscribeTopic(socket, 'ticker', {
+  price: ({ value }) => console.log(value),
+})
+```
+
+See the [YAML Spec guide](./yaml-spec.md) for the full schema and CLI reference.
