@@ -52,7 +52,11 @@ export default defineConfig({
   markdown: { config: bilingualLinks },
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}favicon.svg` }],
-    ['meta', { property: 'og:image', content: 'https://blueheartsworkshop.github.io/assets/notes/typed-topic-socket/refcount-fanout.svg' }],
+    ['meta', { property: 'og:image', content: `${site}og-image.png` }],
+    ['meta', { property: 'og:image:width', content: '1200' }],
+    ['meta', { property: 'og:image:height', content: '630' }],
+    ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
+    ['meta', { name: 'twitter:image', content: `${site}og-image.png` }],
   ],
 
   transformHead({ pageData, title, description }) {
