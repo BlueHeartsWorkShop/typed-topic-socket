@@ -89,9 +89,9 @@ function preprocess(yaml: string): Line[] {
     // Markers count only at the start of a line; an indented one is ordinary content.
     const marker = withoutComment.trimEnd()
     if (marker === '---' || marker === '...') {
-      // A second marker also ends the first document when that one is empty.
-      if (lines.length > 0 || documentStarted) documentEnded = true
-      if (marker === '---') documentStarted = true
+      // Nothing may follow `...`, or a second `---`, even when the first document is empty.
+      if (marker === '...' || lines.length > 0 || documentStarted) documentEnded = true
+      documentStarted = true
       continue
     }
     if (documentEnded) fail('unsupported_syntax', 'Multiple YAML documents are not supported', lineNo)

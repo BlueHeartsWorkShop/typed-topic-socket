@@ -298,7 +298,7 @@ describe('parseTopicSocketYaml regressions', () => {
     expect(issueCode('---\n---\ntopics:\n  a: {}\n')).toBe('unsupported_syntax')
   })
 
-  it.each(['---\n...\n', '\uFEFF---\n---\n'])('rejects content after the empty document %j', (head) => {
+  it.each(['---\n...\n', '\uFEFF---\n---\n', '...\n', '...\n---\n', '---\n# note\n---\n'])('rejects content after %j', (head) => {
     expect(issueCode(`${head}topics:\n  a: {}\n`)).toBe('unsupported_syntax')
   })
 
