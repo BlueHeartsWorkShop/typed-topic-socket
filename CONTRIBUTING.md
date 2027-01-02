@@ -4,7 +4,7 @@ Thanks for helping improve `typed-topic-socket`.
 
 ## Setup
 
-You need Node.js 20 or later and pnpm.
+You need Node.js 20.19 or later and pnpm. The published package itself supports Node.js 20 or later.
 
 ```sh
 git clone https://github.com/BlueHeartsWorkShop/typed-topic-socket.git
