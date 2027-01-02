@@ -150,7 +150,7 @@ This package provides a YAML-first declarative specification for configuring a `
 The package includes a CLI for common spec-related tasks:
 
 - `typed-topic-socket validate <spec-file>` — Validates a YAML spec file and exits with code 0 if valid, or exits with code 1 and prints validation errors if invalid.
-- `typed-topic-socket generate <spec-file>` — Reads a YAML spec file and prints generated TypeScript types to stdout, which can be redirected to a `.d.ts` file.
+- `typed-topic-socket generate <spec-file>` — Reads a YAML spec file and prints generated TypeScript types to stdout, which can be redirected to a `.ts` file.
 
 Usage:
 
@@ -164,7 +164,7 @@ typed-topic-socket generate spec.yaml > types.ts
 
 ### JSON Schema Draft 2020-12
 
-The JSON Schema at [`schema/topic-socket.schema.json`](../schema/topic-socket.schema.json) provides first-class schema validation for topic socket specs. It is drafted against [Draft 2020-12](https://json-schema.org/specification/json-schema-validation/2020-12/) and covers all supported specification keys including `version`, `url`, `reconnect`, `heartbeat`, `maxQueueSize`, `requestTimeoutMs`, `topics` (with nested `description`, `events`, and `requests`), field types (`string`, `number`, `boolean`, `unknown`, `null` and their optional variants), object/enum/array field definitions, and forbidden keys (`__proto__`, `constructor`, `prototype`). Can be used with [Ajv](https://ajv.js.org/), [jsome](https://github.com/brimdata/jsome), or any JSON Schema validator.
+The JSON Schema at [`schema/topic-socket.schema.json`](https://blueheartsworkshop.github.io/typed-topic-socket/topic-socket.schema.json) provides first-class schema validation for topic socket specs. It is drafted against [Draft 2020-12](https://json-schema.org/specification/json-schema-validation/2020-12/) and covers all supported specification keys including `version`, `url`, `reconnect`, `heartbeat`, `maxQueueSize`, `requestTimeoutMs`, `topics` (with nested `description`, `events`, and `requests`), field types (`string`, `number`, `boolean`, `unknown`, `null` and their optional variants), object/enum/array field definitions, and forbidden keys (`__proto__`, `constructor`, `prototype`). Can be used with [Ajv](https://ajv.js.org/), [jsome](https://github.com/brimdata/jsome), or any JSON Schema validator.
 
 ### Codegen Usage
 
@@ -180,9 +180,10 @@ Run `generateTopicSocketTypes` with a validated `TopicSocketSpec` to generate Ty
 Example:
 
 ```ts
-import { generateTopicSocketTypes, parseTopicSocketYaml, validateTopicSocketSpec } from 'typed-topic-socket'
+import { readFileSync } from 'node:fs'
+import { generateTopicSocketTypes, parseTopicSocketYaml, validateTopicSocketSpec } from 'typed-topic-socket/spec'
 
-const yaml = await Bun.read('spec.yaml')
+const yaml = readFileSync('spec.yaml', 'utf8')
 const spec = validateTopicSocketSpec(parseTopicSocketYaml(yaml))
 const types = generateTopicSocketTypes(spec)
 ```
