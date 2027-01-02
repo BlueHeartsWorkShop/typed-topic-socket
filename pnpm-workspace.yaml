@@ -2,3 +2,9 @@ onlyBuiltDependencies:
   - esbuild
 allowBuilds:
   esbuild: true
+overrides:
+  # vitepress 1.x pins vite 5, which has no patched release
+  'vitepress>vite': ^6.4.6
+  # tsup 9 drops Node 20, so patch esbuild under tsup 8 instead
+  'tsup>esbuild': ^0.28.1
+  'bundle-require>esbuild': ^0.28.1
