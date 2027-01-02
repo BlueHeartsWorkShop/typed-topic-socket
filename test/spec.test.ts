@@ -240,3 +240,93 @@ describe('generateTopicSocketTypes', () => {
     expect(() => generateTopicSocketTypes({ topics: {} })).toThrow(TopicSocketSpecError)
   })
 })
+
+describe('parseTopicSocketYaml regressions', () => {
+  const issueCode = (yaml: string): string | undefined => {
+    try {
+      parseTopicSocketYaml(yaml)
+    } catch (error) {
+      return (error as TopicSocketSpecError).issues[0]?.code
+    }
+    return undefined
+  }
+
+  it('treats quotes inside plain scalars and keys as text', () => {
+    const spec = parseTopicSocketYaml(`topics:\n  bob's:\n    description: Bob's 5" room # note`)
+    expect(spec.topics["bob's"]?.description).toBe(`Bob's 5" room`)
+    const flow = parseTopicSocketYaml("topics: { chat: { description: Bob's room, events: {} } } # note")
+    expect(flow.topics.chat).toEqual({ description: "Bob's room", events: {} })
+  })
+
+  it('keeps # inside quoted values in sequences and collections', () => {
+    const spec = parseTopicSocketYaml(
+      "topics:\n  a:\n    events:\n      s:\n        type: enum\n        values:\n          - 'x # y'",
+    )
+    expect(spec.topics.a?.events?.s).toEqual({ type: 'enum', values: ['x # y'] })
+  })
+
+  it('allows unquoted names with colons in flow collections', () => {
+    const spec = parseTopicSocketYaml('topics: { ticker:btc: { events: { price:last: number } } }')
+    expect(spec.topics['ticker:btc']?.events).toEqual({ 'price:last': 'number' })
+    const json = parseTopicSocketYaml('{"topics":{"a:b":{"events":{"m":"string"}}}}')
+    expect(json.topics['a:b']?.events).toEqual({ m: 'string' })
+  })
+
+  it('accepts a list at the same indentation as its key', () => {
+    const spec = parseTopicSocketYaml(
+      'topics:\n  a:\n    events:\n      m:\n        type: object\n        required:\n        - id\n        properties:\n          id: string',
+    )
+    expect(spec.topics.a?.events?.m).toEqual({ type: 'object', required: ['id'], properties: { id: 'string' } })
+  })
+
+  it('rejects unsupported YAML instead of misreading it', () => {
+    expect(issueCode('topics:\n  a: {}\n---\nurl: wss://example.com')).toBe('unsupported_syntax')
+    expect(issueCode('topics:\n  a:\n    description: >-')).toBe('unsupported_syntax')
+    expect(issueCode('topics:\n  a:\n    description: |\n      text')).toBe('unsupported_syntax')
+    expect(issueCode('topics:\n  a:\n    description: *alias')).toBe('unsupported_syntax')
+    expect(issueCode('topics:\n  a: &anchor {}')).toBe('unsupported_syntax')
+    expect(issueCode('---\ntopics:\n  a: {}\n...\n')).toBeUndefined()
+    expect(issueCode('topics:\n  a:\n    description: !important')).toBe('unsupported_syntax')
+    for (const key of ['&k a', '*k', '!!str a']) {
+      expect(issueCode(`topics:\n  ${key}: {}\n`)).toBe('unsupported_syntax')
+      expect(issueCode(`topics: {${key}: {}}`)).toBe('unsupported_syntax')
+    }
+    expect(issueCode('topics:\n  a:\n    events:\n      m:\n        type: enum\n        values:\n        - - a\n')).toBe('unsupported_syntax')
+  })
+
+  it('rejects content after an empty first document', () => {
+    expect(issueCode('---\n---\ntopics:\n  a: {}\n')).toBe('unsupported_syntax')
+  })
+
+  it.each(['---\n...\n', '\uFEFF---\n---\n', '...\n', '...\n---\n', '---\n# note\n---\n'])('rejects content after %j', (head) => {
+    expect(issueCode(`${head}topics:\n  a: {}\n`)).toBe('unsupported_syntax')
+  })
+
+  it('reads a document after a byte order mark', () => {
+    expect(issueCode('\uFEFF---\ntopics:\n  a: {}\n')).toBeUndefined()
+  })
+
+  it('rejects an indented document marker', () => {
+    expect(issueCode('topics:\n  a: {}\n  ---\n  b: {}\n')).toBe('invalid_syntax')
+  })
+
+  it.each([
+    ['"x # y"', 'x # y'],
+    ["'x # y'", 'x # y'],
+    ["Hello, 'twas nice # c", "Hello, 'twas nice"],
+    ["see [ 'x # c", "see [ 'x"],
+    ['say "hi # there"', 'say "hi'],
+  ])('reads the description %s', (raw, expected) => {
+    const spec = parseTopicSocketYaml(`topics:\n  a:\n    description: ${raw}\n`)
+    expect(spec.topics.a?.description).toBe(expected)
+  })
+
+  it('keeps quoted hashes in sequence items, flow collections, and after quoted keys', () => {
+    const spec = parseTopicSocketYaml(
+      'topics:\n  "a: b": {description: \'x # y\'} # c\n  d:\n    events:\n      m:\n        type: enum\n        values:\n        - \'p # q\'\n      n: {type: enum, values: [\'r # s\', "t, # u"]}\n',
+    )
+    expect(spec.topics['a: b']?.description).toBe('x # y')
+    expect(spec.topics.d?.events?.m).toMatchObject({ values: ['p # q'] })
+    expect(spec.topics.d?.events?.n).toMatchObject({ values: ['r # s', 't, # u'] })
+  })
+})

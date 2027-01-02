@@ -95,7 +95,7 @@ createTopicSocket({
 })
 ```
 
-- Attempts are unlimited unless `maxAttempts` is set. A successful open resets the count.
+- Attempts are unlimited unless `maxAttempts` is set. The retry count resets only after the connection stays open for `min(initialDelayMs, 1000)` ms, or when a `pong` is received. Calling `connect()` again after the client is closed also starts the count at zero.
 - When attempts run out, the status becomes `closed`, the queue is cleared, and pending requests reject with `DISCONNECTED`.
 - `reconnect: false` disables reconnecting.
 
@@ -161,7 +161,7 @@ A request does not subscribe to its topic. See [Protocol](./protocol.md) for the
 The package includes a CLI for common spec-related tasks, accessible via `typed-topic-socket`:
 
 - `typed-topic-socket validate <spec-file>` — Validates a YAML spec file and exits with code 0 if valid, or exits with code 1 and prints validation errors if invalid.
-- `typed-topic-socket generate <spec-file>` — Reads a YAML spec file and prints generated TypeScript types to stdout, which can be redirected to a `.d.ts` file.
+- `typed-topic-socket generate <spec-file>` — Reads a YAML spec file and prints generated TypeScript types to stdout, which can be redirected to a `.ts` file.
 
 Usage:
 
@@ -175,7 +175,7 @@ typed-topic-socket generate spec.yaml > types.ts
 
 ### JSON Schema
 
-The JSON Schema at [`schema/topic-socket.schema.json`](../../schema/topic-socket.schema.json) provides first-class schema validation for topic socket specs, drafted against [JSON Schema Draft 2020-12](https://json-schema.org/specification/json-schema-validation/2020-12/). It can be used with [Ajv](https://ajv.js.org/), [jsome](https://github.com/brimdata/jsome), or any JSON Schema validator to validate spec YAML files or generated types.
+The JSON Schema at [`schema/topic-socket.schema.json`](https://blueheartsworkshop.github.io/typed-topic-socket/topic-socket.schema.json) provides first-class schema validation for topic socket specs, drafted against [JSON Schema Draft 2020-12](https://json-schema.org/specification/json-schema-validation/2020-12/). It can be used with [Ajv](https://ajv.js.org/), [jsome](https://github.com/brimdata/jsome), or any JSON Schema validator to validate spec objects.
 
 ### Codegen Usage
 
@@ -184,9 +184,10 @@ Run `generateTopicSocketTypes` with a validated `TopicSocketSpec` to generate Ty
 Example:
 
 ```ts
-import { parseTopicSocketYaml, validateTopicSocketSpec, generateTopicSocketTypes } from 'typed-topic-socket'
+import { readFileSync } from 'node:fs'
+import { parseTopicSocketYaml, validateTopicSocketSpec, generateTopicSocketTypes } from 'typed-topic-socket/spec'
 
-const yaml = await Bun.read('spec.yaml')
+const yaml = readFileSync('spec.yaml', 'utf8')
 const spec = validateTopicSocketSpec(parseTopicSocketYaml(yaml))
 const types = generateTopicSocketTypes(spec)
 ```

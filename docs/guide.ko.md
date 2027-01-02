@@ -95,7 +95,7 @@ createTopicSocket({
 })
 ```
 
-- `maxAttempts`를 지정하지 않으면 무제한 시도합니다. 연결에 성공하면 횟수가 초기화됩니다.
+- `maxAttempts`를 지정하지 않으면 무제한 시도합니다. 재시도 횟수는 연결이 `min(initialDelayMs, 1000)` ms 동안 유지된 뒤, 또는 `pong`을 받았을 때만 초기화됩니다. 단, 닫힌 클라이언트에서 `connect()`를 다시 호출하면 0부터 다시 셉니다.
 - 횟수를 다 쓰면 상태가 `closed`가 되고, 큐를 비우며, 대기 요청은 `DISCONNECTED`로 거부됩니다.
 - `reconnect: false`는 재연결을 끕니다.
 
@@ -161,7 +161,7 @@ try {
 패키지에는 `typed-topic-socket`을 통해 접근할 수 있는 일반적인 spec 관련 작업을 위한 CLI가 포함되어 있습니다:
 
 - `typed-topic-socket validate <spec-file>` — YAML 스펙 파일을 검증하고, 유효하면 코드 0으로 종료하거나, 유효하지 않으면 코드 1로 종료하고 검증 오류를 출력합니다.
-- `typed-topic-socket generate <spec-file>` — YAML 스펙 파일을 읽고 생성된 TypeScript 타입을 stdout에 출력하며, 이를 `.d.ts` 파일로 리디렉션할 수 있습니다.
+- `typed-topic-socket generate <spec-file>` — YAML 스펙 파일을 읽고 생성된 TypeScript 타입을 stdout에 출력하며, 이를 `.ts` 파일로 리디렉션할 수 있습니다.
 
 사용 방법:
 
@@ -175,7 +175,7 @@ typed-topic-socket generate spec.yaml > types.ts
 
 ### JSON Schema
 
- [`schema/topic-socket.schema.json`](../../schema/topic-socket.schema.json)에 있는 JSON 스펙은 JSON Schema Draft 2020-12을 기준으로 토픽 스펙에 대한-first-class 스키마 검증을 제공합니다. [Ajv](https://ajv.js.org/), [jsome](https://github.com/brimdata/jsome) 또는 어떤 JSON Schema 검증기와도 사용하여 스펙 YAML 파일을 검증하거나 생성된 타입을 검증하는 데 사용할 수 있습니다.
+ [`schema/topic-socket.schema.json`](https://blueheartsworkshop.github.io/typed-topic-socket/topic-socket.schema.json)에 있는 JSON 스펙은 JSON Schema Draft 2020-12을 기준으로 토픽 스펙에 대한-first-class 스키마 검증을 제공합니다. [Ajv](https://ajv.js.org/), [jsome](https://github.com/brimdata/jsome) 또는 어떤 JSON Schema 검증기와도 사용하여 스펙 객체를 검증하는 데 사용할 수 있습니다.
 
 ### 코드젠 사용
 
@@ -184,9 +184,10 @@ typed-topic-socket generate spec.yaml > types.ts
 예시:
 
 ```ts
-import { parseTopicSocketYaml, validateTopicSocketSpec, generateTopicSocketTypes } from 'typed-topic-socket'
+import { readFileSync } from 'node:fs'
+import { parseTopicSocketYaml, validateTopicSocketSpec, generateTopicSocketTypes } from 'typed-topic-socket/spec'
 
-const yaml = await Bun.read('spec.yaml')
+const yaml = readFileSync('spec.yaml', 'utf8')
 const spec = validateTopicSocketSpec(parseTopicSocketYaml(yaml))
 const types = generateTopicSocketTypes(spec)
 ```

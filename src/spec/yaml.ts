@@ -26,8 +26,25 @@ function setOwn(target: ParseObject, key: string, value: unknown): void {
   Object.defineProperty(target, key, { value, enumerable: true, writable: true, configurable: true })
 }
 
+/**
+ * A quote only opens a quoted scalar where a value or key can start.
+ * Elsewhere it is part of a plain scalar, as in `Bob's room` or `Hello, 'twas`.
+ * `[`, `{` and `,` only start a new value inside a flow collection.
+ */
+function opensQuote(input: string, index: number, inFlow: boolean): boolean {
+  const before = input.slice(0, index).trimEnd()
+  if (before === '') return true
+  if (inFlow) return /[:[{,]$/.test(before)
+  const node = input.slice(0, index).replace(/^\s*(?:-\s+)*/, '')
+  if (node === '') return true
+  if (!/:\s+$/.test(node)) return false
+  const key = node.trimEnd().slice(0, -1)
+  return /^["']/.test(key) || !/:\s/.test(key)
+}
+
 function stripComment(line: string): string {
   let quote: "'" | '"' | null = null
+  let flow = 0
   for (let index = 0; index < line.length; index += 1) {
     const char = line[index]!
     if (quote === '"') {
@@ -45,10 +62,13 @@ function stripComment(line: string): string {
       }
       continue
     }
-    if (char === "'" || char === '"') {
+    if ((char === "'" || char === '"') && opensQuote(line, index, flow > 0)) {
       quote = char
       continue
     }
+    // A bracket opens a flow collection only where a value can start.
+    if ((char === '[' || char === '{') && opensQuote(line, index, flow > 0)) flow += 1
+    else if ((char === ']' || char === '}') && flow > 0) flow -= 1
     if (char === '#' && (index === 0 || /\s/.test(line[index - 1]!))) {
       return line.slice(0, index)
     }
@@ -58,12 +78,23 @@ function stripComment(line: string): string {
 
 function preprocess(yaml: string): Line[] {
   const lines: Line[] = []
-  const rawLines = yaml.split(/\r?\n/)
+  const rawLines = yaml.replace(/^\uFEFF/, '').split(/\r?\n/)
+  let documentStarted = false
+  let documentEnded = false
   for (let index = 0; index < rawLines.length; index += 1) {
     const lineNo = index + 1
     const withoutComment = stripComment(rawLines[index]!)
     const trimmed = withoutComment.trim()
-    if (trimmed === '' || trimmed === '---' || trimmed === '...') continue
+    if (trimmed === '') continue
+    // Markers count only at the start of a line; an indented one is ordinary content.
+    const marker = withoutComment.trimEnd()
+    if (marker === '---' || marker === '...') {
+      // Nothing may follow `...`, or a second `---`, even when the first document is empty.
+      if (marker === '...' || lines.length > 0 || documentStarted) documentEnded = true
+      documentStarted = true
+      continue
+    }
+    if (documentEnded) fail('unsupported_syntax', 'Multiple YAML documents are not supported', lineNo)
     let indent = 0
     while (indent < withoutComment.length && withoutComment[indent] === ' ') indent += 1
     if (withoutComment[indent] === '\t') {
@@ -80,7 +111,7 @@ function isSequenceItem(content: string): boolean {
   return content === '-' || content.startsWith('- ')
 }
 
-function findColon(input: string, requireSpaceAfter: boolean): number {
+function findColon(input: string, requireSpaceAfter: boolean, inFlow = false): number {
   let quote: "'" | '"' | null = null
   let depth = 0
   for (let index = 0; index < input.length; index += 1) {
@@ -100,7 +131,7 @@ function findColon(input: string, requireSpaceAfter: boolean): number {
       }
       continue
     }
-    if (char === "'" || char === '"') {
+    if ((char === "'" || char === '"') && opensQuote(input, index, inFlow || depth > 0)) {
       quote = char
       continue
     }
@@ -143,7 +174,7 @@ function splitTopLevel(input: string, delimiter: string, lineNo: number): string
       }
       continue
     }
-    if (char === "'" || char === '"') {
+    if ((char === "'" || char === '"') && opensQuote(input, index, true)) {
       quote = char
       continue
     }
@@ -257,6 +288,9 @@ function parseKey(raw: string, lineNo: number): string {
     key = parsed
   } else {
     key = raw.trim()
+    if (/^[&*!]/.test(key)) {
+      fail('unsupported_syntax', 'Anchors, aliases, and tags are not supported; quote the key', lineNo)
+    }
   }
   if (key.length === 0) fail('invalid_syntax', 'Empty key', lineNo)
   if (FORBIDDEN_KEYS.has(key)) fail('prototype_pollution', `Forbidden key "${key}"`, lineNo)
@@ -286,7 +320,9 @@ function parseInlineValue(raw: string, lineNo: number): unknown {
     for (const part of parts) {
       const entry = part.trim()
       if (entry === '') fail('invalid_syntax', 'Empty inline object entry', lineNo)
-      const colon = findColon(entry, false)
+      // Unquoted names may contain colons (`ticker:btc: {}`), so prefer a colon followed by a space.
+      const spaced = entry[0] === '"' || entry[0] === "'" ? -1 : findColon(entry, true, true)
+      const colon = spaced === -1 ? findColon(entry, false, true) : spaced
       if (colon === -1) fail('invalid_syntax', 'Expected "key: value" in inline object', lineNo)
       const key = parseKey(entry.slice(0, colon).trim(), lineNo)
       if (Object.hasOwn(result, key)) fail('duplicate_key', `Duplicate key "${key}"`, lineNo)
@@ -299,6 +335,13 @@ function parseInlineValue(raw: string, lineNo: number): unknown {
   if (value[0] === "'") return parseSingleQuoted(value, lineNo)
   if (value.startsWith(']') || value.startsWith('}')) {
     fail('invalid_syntax', `Unexpected "${value[0]}"`, lineNo)
+  }
+  if (/^[|>&*!]/.test(value)) {
+    fail(
+      'unsupported_syntax',
+      'Block scalars, anchors, aliases, and tags are not supported; quote the value to use it as text',
+      lineNo,
+    )
   }
   const lower = value.toLowerCase()
   if (lower === 'null' || value === '~') return null
@@ -331,6 +374,15 @@ function parseMapping(
       if (index < lines.length && lines[index]!.indent > indent) {
         const nextLine = lines[index]!
         const [nested, nextIndex] = parseNode(lines, index, nextLine.indent)
+        value = nested
+        index = nextIndex
+      } else if (
+        index < lines.length &&
+        lines[index]!.indent === indent &&
+        isSequenceItem(lines[index]!.content)
+      ) {
+        // A list may sit at the same indentation as its key.
+        const [nested, nextIndex] = parseSequence(lines, index, indent)
         value = nested
         index = nextIndex
       } else {
@@ -384,6 +436,8 @@ function parseSequence(lines: Line[], startIndex: number, indent: number): [unkn
       } else {
         result.push(null)
       }
+    } else if (isSequenceItem(rest)) {
+      fail('unsupported_syntax', 'Nested lists on one line are not supported', line.line)
     } else if (findColon(rest, true) !== -1) {
       const mapIndent = indent + restStart
       const [map, nextIndex] = parseMapping(lines, index, mapIndent, { content: rest, line: line.line })

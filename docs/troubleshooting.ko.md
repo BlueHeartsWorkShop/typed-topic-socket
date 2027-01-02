@@ -66,8 +66,8 @@ React 18/19 StrictMode에서 `useTopicSocket`은 마운트 카운터와 microtas
 const socket = createTopicSocket({
   url: 'wss://example.com/socket',
   protocol: myAdapter,
-  onProtocolError: (error, raw) => {
-    console.warn('protocol error:', error.code, error.message, raw)
+  onProtocolError: (error) => {
+    console.warn('protocol error:', error.code, error.message)
   },
 })
 ```
