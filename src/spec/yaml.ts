@@ -79,6 +79,7 @@ function stripComment(line: string): string {
 function preprocess(yaml: string): Line[] {
   const lines: Line[] = []
   const rawLines = yaml.split(/\r?\n/)
+  let documentStarted = false
   let documentEnded = false
   for (let index = 0; index < rawLines.length; index += 1) {
     const lineNo = index + 1
@@ -87,7 +88,11 @@ function preprocess(yaml: string): Line[] {
     if (trimmed === '') continue
     if (trimmed === '---' || trimmed === '...') {
       // Only an unindented marker separates documents; an indented one is ignored.
-      if (lines.length > 0 && !/^\s/.test(withoutComment)) documentEnded = true
+      if (!/^\s/.test(withoutComment)) {
+        // A second `---` also ends the first document when that one is empty.
+        if (lines.length > 0 || (trimmed === '---' && documentStarted)) documentEnded = true
+        if (trimmed === '---') documentStarted = true
+      }
       continue
     }
     if (documentEnded) fail('unsupported_syntax', 'Multiple YAML documents are not supported', lineNo)

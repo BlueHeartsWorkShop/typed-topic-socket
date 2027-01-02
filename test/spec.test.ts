@@ -294,6 +294,10 @@ describe('parseTopicSocketYaml regressions', () => {
     expect(issueCode('topics:\n  a:\n    events:\n      m:\n        type: enum\n        values:\n        - - a\n')).toBe('unsupported_syntax')
   })
 
+  it('rejects content after an empty first document', () => {
+    expect(issueCode('---\n---\ntopics:\n  a: {}\n')).toBe('unsupported_syntax')
+  })
+
   it('ignores an indented document marker', () => {
     expect(Object.keys(parseTopicSocketYaml('topics:\n  a: {}\n  ---\n  b: {}\n').topics)).toEqual(['a', 'b'])
   })
