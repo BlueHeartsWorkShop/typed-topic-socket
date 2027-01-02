@@ -298,8 +298,16 @@ describe('parseTopicSocketYaml regressions', () => {
     expect(issueCode('---\n---\ntopics:\n  a: {}\n')).toBe('unsupported_syntax')
   })
 
-  it('ignores an indented document marker', () => {
-    expect(Object.keys(parseTopicSocketYaml('topics:\n  a: {}\n  ---\n  b: {}\n').topics)).toEqual(['a', 'b'])
+  it.each(['---\n...\n', '\uFEFF---\n---\n'])('rejects content after the empty document %j', (head) => {
+    expect(issueCode(`${head}topics:\n  a: {}\n`)).toBe('unsupported_syntax')
+  })
+
+  it('reads a document after a byte order mark', () => {
+    expect(issueCode('\uFEFF---\ntopics:\n  a: {}\n')).toBeUndefined()
+  })
+
+  it('rejects an indented document marker', () => {
+    expect(issueCode('topics:\n  a: {}\n  ---\n  b: {}\n')).toBe('invalid_syntax')
   })
 
   it.each([
