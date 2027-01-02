@@ -17,7 +17,8 @@ pnpm install
 | Command | Purpose |
 | --- | --- |
 | `pnpm typecheck` | Type-check sources and tests |
-| `pnpm test` / `pnpm test:run` | Run Vitest in watch mode / once |
+| `pnpm test` / `pnpm test:run` | Run Vitest once |
+| `pnpm test:watch` | Run Vitest in watch mode |
 | `pnpm build` | Build ESM, CommonJS, and declarations into `dist/` |
 | `pnpm check` | Type-check, test, and build |
 | `pnpm docs:dev` | Serve the documentation site locally |

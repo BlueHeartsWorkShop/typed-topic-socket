@@ -111,7 +111,7 @@ import { createTopicSocketFromSpec, generateTopicSocketTypes, parseTopicSocketYa
 | `ping`, `pong` | 없음 |
 | `reply` | 요청의 `ref`, boolean `ok`, 성공 시 `payload` 또는 실패 시 `error` (선택) |
 
-서버는 응답에 요청의 문자열 `ref`를 그대로 담고, `ping`에는 `pong`으로 답해야 합니다. 다른 인코딩이 필요하면 `ProtocolAdapter`를 전달하세요.
+서버는 응답에 요청의 문자열 `ref`를 그대로 담고, `ping`에는 `pong`으로 답해야 합니다. 다른 인코딩이 필요하면 `ProtocolAdapter`를 전달하세요. 잘못된 형식의 수신 프레임은 `onProtocolError`가 제공된 경우 그곳으로 보고됩니다. 요청 실패는 `TopicSocketError`를 사용하며, 코드는 `TIMEOUT`, `ABORTED`, `DISCONNECTED`, `REPLY_ERROR`, `PROTOCOL_ERROR`입니다.
 
 ## 어댑터
 
