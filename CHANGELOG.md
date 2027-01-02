@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed (breaking)
+
+- YAML parser: unquoted values starting with `|`, `>`, `&`, `*`, or `!` are now errors instead of strings (for example `>=` or `!important`); quote them
+- YAML parser: plain keys starting with `&`, `*`, or `!` and nested lists written on one line (`- - a`) are now errors; quote them to use them as text
+- YAML parser: ` #` after a quote inside unquoted text now starts a comment, so `say "hi # there"` reads as `say "hi`; quote the whole value to keep it
+- YAML parser: multiple documents are now an error instead of being merged
+- YAML parser: inside `{ }`, a colon followed by a space now separates key and value, so `{description:re: x}` is an unknown key; add a space after the first colon
+
 ### Fixed
 
 - YAML parser: an apostrophe or quote inside unquoted text (`Bob's room # note`) no longer keeps the comment or fails to parse

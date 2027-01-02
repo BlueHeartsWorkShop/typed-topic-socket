@@ -54,9 +54,9 @@ topics:
 The built-in parser reads a subset of YAML:
 
 - Supported: block mappings and sequences, single-line `{ }` and `[ ]` collections, single- and double-quoted strings, `#` comments, and `null`, boolean, and number scalars.
-- Rejected: block scalars (`|`, `>`), anchors, aliases, tags, multiple documents, tab indentation, and collections or strings that span several lines.
+- Rejected: block scalars (`|`, `>`), anchors, aliases, tags, nested lists on one line (`- - a`), multiple documents, tab indentation, and collections or strings that span several lines.
 
-Quote a string that starts with `|`, `>`, `&`, `*`, or `!`.
+Quote a string that starts with `|`, `>`, `&`, `*`, or `!`, and a key that starts with `&`, `*`, or `!`.
 
 ## CLI workflow
 

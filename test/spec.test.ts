@@ -286,5 +286,35 @@ describe('parseTopicSocketYaml regressions', () => {
     expect(issueCode('topics:\n  a:\n    description: *alias')).toBe('unsupported_syntax')
     expect(issueCode('topics:\n  a: &anchor {}')).toBe('unsupported_syntax')
     expect(issueCode('---\ntopics:\n  a: {}\n...\n')).toBeUndefined()
+    expect(issueCode('topics:\n  a:\n    description: !important')).toBe('unsupported_syntax')
+    for (const key of ['&k a', '*k', '!!str a']) {
+      expect(issueCode(`topics:\n  ${key}: {}\n`)).toBe('unsupported_syntax')
+      expect(issueCode(`topics: {${key}: {}}`)).toBe('unsupported_syntax')
+    }
+    expect(issueCode('topics:\n  a:\n    events:\n      m:\n        type: enum\n        values:\n        - - a\n')).toBe('unsupported_syntax')
+  })
+
+  it('ignores an indented document marker', () => {
+    expect(Object.keys(parseTopicSocketYaml('topics:\n  a: {}\n  ---\n  b: {}\n').topics)).toEqual(['a', 'b'])
+  })
+
+  it.each([
+    ['"x # y"', 'x # y'],
+    ["'x # y'", 'x # y'],
+    ["Hello, 'twas nice # c", "Hello, 'twas nice"],
+    ["see [ 'x # c", "see [ 'x"],
+    ['say "hi # there"', 'say "hi'],
+  ])('reads the description %s', (raw, expected) => {
+    const spec = parseTopicSocketYaml(`topics:\n  a:\n    description: ${raw}\n`)
+    expect(spec.topics.a?.description).toBe(expected)
+  })
+
+  it('keeps quoted hashes in sequence items, flow collections, and after quoted keys', () => {
+    const spec = parseTopicSocketYaml(
+      'topics:\n  "a: b": {description: \'x # y\'} # c\n  d:\n    events:\n      m:\n        type: enum\n        values:\n        - \'p # q\'\n      n: {type: enum, values: [\'r # s\', "t, # u"]}\n',
+    )
+    expect(spec.topics['a: b']?.description).toBe('x # y')
+    expect(spec.topics.d?.events?.m).toMatchObject({ values: ['p # q'] })
+    expect(spec.topics.d?.events?.n).toMatchObject({ values: ['r # s', 't, # u'] })
   })
 })
