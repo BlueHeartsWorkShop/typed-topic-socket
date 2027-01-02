@@ -66,8 +66,8 @@ Provide `onProtocolError` to inspect frames that fail `decode()` or return a non
 const socket = createTopicSocket({
   url: 'wss://example.com/socket',
   protocol: myAdapter,
-  onProtocolError: (error, raw) => {
-    console.warn('protocol error:', error.code, error.message, raw)
+  onProtocolError: (error) => {
+    console.warn('protocol error:', error.code, error.message)
   },
 })
 ```

@@ -95,7 +95,7 @@ createTopicSocket({
 })
 ```
 
-- Attempts are unlimited unless `maxAttempts` is set. A successful open resets the count.
+- Attempts are unlimited unless `maxAttempts` is set. The retry count resets only after the connection stays open for `min(initialDelayMs, 1000)` ms, or when a `pong` is received.
 - When attempts run out, the status becomes `closed`, the queue is cleared, and pending requests reject with `DISCONNECTED`.
 - `reconnect: false` disables reconnecting.
 

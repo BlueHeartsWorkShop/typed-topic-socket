@@ -95,7 +95,7 @@ createTopicSocket({
 })
 ```
 
-- `maxAttempts`를 지정하지 않으면 무제한 시도합니다. 연결에 성공하면 횟수가 초기화됩니다.
+- `maxAttempts`를 지정하지 않으면 무제한 시도합니다. 재시도 횟수는 연결이 `min(initialDelayMs, 1000)` ms 동안 유지된 뒤, 또는 `pong`을 받았을 때만 초기화됩니다.
 - 횟수를 다 쓰면 상태가 `closed`가 되고, 큐를 비우며, 대기 요청은 `DISCONNECTED`로 거부됩니다.
 - `reconnect: false`는 재연결을 끕니다.
 
