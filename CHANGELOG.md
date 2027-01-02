@@ -15,6 +15,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - YAML parser: ` #` after a quote inside unquoted text now starts a comment, so `say "hi # there"` reads as `say "hi`; quote the whole value to keep it
 - YAML parser: multiple documents are now an error instead of being merged
 - YAML parser: inside `{ }`, a colon followed by a space now separates key and value, so `{description:re: x}` is an unknown key; add a space after the first colon
+- YAML parser: a quote inside unquoted text no longer protects what follows it. A list item such as `- Use one of, "type: topic"` now reads as a mapping, and inside `{ }` or `[ ]` a comma, bracket, or ` #` after such a quote splits or breaks the value (`[say "a, b"]` is two items). Quote the whole value to keep it
+- YAML parser: `- -` is a nested list and is now an error; write `- "-"` for the text
+- YAML parser: an indented `---` or `...` line is ignored; only an unindented marker separates documents
 
 ### Fixed
 
