@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- YAML parser: an apostrophe or quote inside unquoted text (`Bob's room # note`) no longer keeps the comment or fails to parse
+- YAML parser: unquoted names containing colons (`ticker:btc`) now work inside `{ }` collections
+- YAML parser: lists at the same indentation as their key are accepted
+- YAML parser: multiple documents, block scalars, anchors, aliases, and tags now fail with `unsupported_syntax` instead of being merged or read as plain text
+- Docs: the JSON Schema is now published at its `$id` URL
+
 ## [0.2.0] - 2026-12-29
 
 ### Added

@@ -26,6 +26,17 @@ function setOwn(target: ParseObject, key: string, value: unknown): void {
   Object.defineProperty(target, key, { value, enumerable: true, writable: true, configurable: true })
 }
 
+/**
+ * A quote only opens a quoted scalar where a value or key can start.
+ * Elsewhere it is part of a plain scalar, as in `Bob's room`.
+ */
+function opensQuote(input: string, index: number): boolean {
+  const before = input.slice(0, index).trimEnd()
+  if (before === '') return true
+  if (/[:[{,]$/.test(before)) return true
+  return /^\s*(?:-\s+)*-$/.test(before) && before.length < index
+}
+
 function stripComment(line: string): string {
   let quote: "'" | '"' | null = null
   for (let index = 0; index < line.length; index += 1) {
@@ -45,7 +56,7 @@ function stripComment(line: string): string {
       }
       continue
     }
-    if (char === "'" || char === '"') {
+    if ((char === "'" || char === '"') && opensQuote(line, index)) {
       quote = char
       continue
     }
@@ -59,11 +70,17 @@ function stripComment(line: string): string {
 function preprocess(yaml: string): Line[] {
   const lines: Line[] = []
   const rawLines = yaml.split(/\r?\n/)
+  let documentEnded = false
   for (let index = 0; index < rawLines.length; index += 1) {
     const lineNo = index + 1
     const withoutComment = stripComment(rawLines[index]!)
     const trimmed = withoutComment.trim()
-    if (trimmed === '' || trimmed === '---' || trimmed === '...') continue
+    if (trimmed === '') continue
+    if (trimmed === '---' || trimmed === '...') {
+      if (lines.length > 0) documentEnded = true
+      continue
+    }
+    if (documentEnded) fail('unsupported_syntax', 'Multiple YAML documents are not supported', lineNo)
     let indent = 0
     while (indent < withoutComment.length && withoutComment[indent] === ' ') indent += 1
     if (withoutComment[indent] === '\t') {
@@ -100,7 +117,7 @@ function findColon(input: string, requireSpaceAfter: boolean): number {
       }
       continue
     }
-    if (char === "'" || char === '"') {
+    if ((char === "'" || char === '"') && opensQuote(input, index)) {
       quote = char
       continue
     }
@@ -143,7 +160,7 @@ function splitTopLevel(input: string, delimiter: string, lineNo: number): string
       }
       continue
     }
-    if (char === "'" || char === '"') {
+    if ((char === "'" || char === '"') && opensQuote(input, index)) {
       quote = char
       continue
     }
@@ -286,7 +303,9 @@ function parseInlineValue(raw: string, lineNo: number): unknown {
     for (const part of parts) {
       const entry = part.trim()
       if (entry === '') fail('invalid_syntax', 'Empty inline object entry', lineNo)
-      const colon = findColon(entry, false)
+      // Unquoted names may contain colons (`ticker:btc: {}`), so prefer a colon followed by a space.
+      const spaced = entry[0] === '"' || entry[0] === "'" ? -1 : findColon(entry, true)
+      const colon = spaced === -1 ? findColon(entry, false) : spaced
       if (colon === -1) fail('invalid_syntax', 'Expected "key: value" in inline object', lineNo)
       const key = parseKey(entry.slice(0, colon).trim(), lineNo)
       if (Object.hasOwn(result, key)) fail('duplicate_key', `Duplicate key "${key}"`, lineNo)
@@ -299,6 +318,13 @@ function parseInlineValue(raw: string, lineNo: number): unknown {
   if (value[0] === "'") return parseSingleQuoted(value, lineNo)
   if (value.startsWith(']') || value.startsWith('}')) {
     fail('invalid_syntax', `Unexpected "${value[0]}"`, lineNo)
+  }
+  if (/^[|>&*!]/.test(value)) {
+    fail(
+      'unsupported_syntax',
+      'Block scalars, anchors, aliases, and tags are not supported; quote the value to use it as text',
+      lineNo,
+    )
   }
   const lower = value.toLowerCase()
   if (lower === 'null' || value === '~') return null
@@ -331,6 +357,15 @@ function parseMapping(
       if (index < lines.length && lines[index]!.indent > indent) {
         const nextLine = lines[index]!
         const [nested, nextIndex] = parseNode(lines, index, nextLine.indent)
+        value = nested
+        index = nextIndex
+      } else if (
+        index < lines.length &&
+        lines[index]!.indent === indent &&
+        isSequenceItem(lines[index]!.content)
+      ) {
+        // A list may sit at the same indentation as its key.
+        const [nested, nextIndex] = parseSequence(lines, index, indent)
         value = nested
         index = nextIndex
       } else {
