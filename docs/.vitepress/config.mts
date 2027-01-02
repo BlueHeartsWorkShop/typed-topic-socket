@@ -1,3 +1,6 @@
+import { copyFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { defineConfig, type DefaultTheme, type MarkdownOptions } from 'vitepress'
 
 const base = '/typed-topic-socket/'
@@ -50,6 +53,13 @@ export default defineConfig({
   sitemap: { hostname: site },
   rewrites: { ':page.ko.md': 'ko/:page.md' },
   markdown: { config: bilingualLinks },
+  // Serve the JSON Schema at its `$id` URL without keeping a second copy in docs/public.
+  buildEnd({ outDir }) {
+    copyFileSync(
+      fileURLToPath(new URL('../../schema/topic-socket.schema.json', import.meta.url)),
+      join(outDir, 'topic-socket.schema.json'),
+    )
+  },
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}favicon.svg` }],
     ['meta', { property: 'og:image', content: `${site}og-image.png` }],

@@ -1,0 +1,225 @@
+{
+  "generator": "Ruby Psych 5.3.1 (YAML.safe_load)",
+  "cases": [
+    {
+      "yaml": "topics:\n  a:\n    description: \"x # y\"\n",
+      "expected": {
+        "topics": {
+          "a": {
+            "description": "x # y"
+          }
+        }
+      }
+    },
+    {
+      "yaml": "topics:\n  a:\n    description: 'x # y'\n",
+      "expected": {
+        "topics": {
+          "a": {
+            "description": "x # y"
+          }
+        }
+      }
+    },
+    {
+      "yaml": "topics:\n  a:\n    description: Hello, 'twas nice # c\n",
+      "expected": {
+        "topics": {
+          "a": {
+            "description": "Hello, 'twas nice"
+          }
+        }
+      }
+    },
+    {
+      "yaml": "topics:\n  a:\n    description: see [ 'x # c\n",
+      "expected": {
+        "topics": {
+          "a": {
+            "description": "see [ 'x"
+          }
+        }
+      }
+    },
+    {
+      "yaml": "topics:\n  a:\n    description: say \"hi # there\"\n",
+      "expected": {
+        "topics": {
+          "a": {
+            "description": "say \"hi"
+          }
+        }
+      }
+    },
+    {
+      "yaml": "topics:\n  a:\n    description: Bob's # note\n",
+      "expected": {
+        "topics": {
+          "a": {
+            "description": "Bob's"
+          }
+        }
+      }
+    },
+    {
+      "yaml": "topics:\n  a:\n    description: a, b\n",
+      "expected": {
+        "topics": {
+          "a": {
+            "description": "a, b"
+          }
+        }
+      }
+    },
+    {
+      "yaml": "topics:\n  a:\n    description: x [y], {z}\n",
+      "expected": {
+        "topics": {
+          "a": {
+            "description": "x [y], {z}"
+          }
+        }
+      }
+    },
+    {
+      "yaml": "topics:\n  a:\n    description: ticker:btc\n",
+      "expected": {
+        "topics": {
+          "a": {
+            "description": "ticker:btc"
+          }
+        }
+      }
+    },
+    {
+      "yaml": "topics:\n  a:\n    description: a#b\n",
+      "expected": {
+        "topics": {
+          "a": {
+            "description": "a#b"
+          }
+        }
+      }
+    },
+    {
+      "yaml": "topics:\n  a:\n    description: 'it''s'\n",
+      "expected": {
+        "topics": {
+          "a": {
+            "description": "it's"
+          }
+        }
+      }
+    },
+    {
+      "yaml": "topics:\n  a:\n    description: \"a\\tb\"\n",
+      "expected": {
+        "topics": {
+          "a": {
+            "description": "a\tb"
+          }
+        }
+      }
+    },
+    {
+      "yaml": "topics:\n  a:\n    description: a, 'b' # c\n",
+      "expected": {
+        "topics": {
+          "a": {
+            "description": "a, 'b'"
+          }
+        }
+      }
+    },
+    {
+      "yaml": "topics:\n  a:\n    events:\n      m: {type: enum, values: [a, b]}\n",
+      "expected": {
+        "topics": {
+          "a": {
+            "events": {
+              "m": {
+                "type": "enum",
+                "values": [
+                  "a",
+                  "b"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "yaml": "topics:\n  a:\n    events:\n      m: {type: enum, values: ['r # s', \"t, # u\"]}\n",
+      "expected": {
+        "topics": {
+          "a": {
+            "events": {
+              "m": {
+                "type": "enum",
+                "values": [
+                  "r # s",
+                  "t, # u"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "yaml": "topics:\n  a:\n    events:\n      m: {type: enum, values: [say \"a, b\"]}\n",
+      "expected": {
+        "topics": {
+          "a": {
+            "events": {
+              "m": {
+                "type": "enum",
+                "values": [
+                  "say \"a",
+                  "b\""
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "yaml": "topics:\n  a:\n    events:\n      m: {type: enum, values: [Bob's, x]}\n",
+      "expected": {
+        "topics": {
+          "a": {
+            "events": {
+              "m": {
+                "type": "enum",
+                "values": [
+                  "Bob's",
+                  "x"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "yaml": "---\ntopics:\n  ticker:btc: {}\n...\n",
+      "expected": {
+        "topics": {
+          "ticker:btc": {}
+        }
+      }
+    },
+    {
+      "yaml": "topics:\n  \"a: b\": {description: 'x # y'} # c\n",
+      "expected": {
+        "topics": {
+          "a: b": {
+            "description": "x # y"
+          }
+        }
+      }
+    }
+  ]
+}
